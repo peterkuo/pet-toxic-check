@@ -72,3 +72,11 @@ node tools/stability-smoke.mjs pet-toxic-check
 1. **待 GH 發布員**：單線排隊執行 `gh repo create peterkuo/pet-toxic-check --public`、推送 `main`、啟用 Pages、線上驗收與投遞 `directory-queue`（建議公開清單分類：生活／美食居家寵物，免加 `data-region`）。
 2. Beta 期間若收到飼主回饋，可補充更多區域食材俗名與貓狗特定處方飲食提示；轉正前補齊 16 語系翻譯與 Persona QA。
 3. 本表屬公開共識速查，不可取代執業獸醫師診斷。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T13:08:57.675Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/pet-toxic-check（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/pet-toxic-check/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs pet-toxic-check --sync --queue` 投遞至 `webApps` 待合批收錄。
