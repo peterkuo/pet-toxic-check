@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Pet Safe Foods — fast offline safety lookup for 240+ common foods, snacks, drinks, and plants for dogs and cats.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pet Safe Foods">
+  <meta property="og:description" content="Fast offline safety lookup for 240+ foods and household toxins for dogs and cats.">
+  <title>Pet Safe Foods</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./foods.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="15.2" rx="4.2" ry="3.4"/>
+            <circle cx="7.2" cy="10.2" r="1.65"/>
+            <circle cx="10.4" cy="7.2" r="1.65"/>
+            <circle cx="13.8" cy="7.2" r="1.65"/>
+            <circle cx="16.9" cy="10.2" r="1.65"/>
+          </svg>
+        </span>
+        <div class="title-stack">
+          <h1 id="appTitle" data-text="appTitle">Pet Safe Foods</h1>
+          <div class="meta-line" dir="ltr">
+            <small id="version">v001 · Beta</small>
+            <span class="author-tag">by TaiOne</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="search-panel" aria-label="Search">
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.8-3.8"/>
+        </svg>
+        <input id="search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search food, alias, or symptom…" aria-label="Search foods">
+        <button id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+
+      <div class="status-row">
+        <span id="resultCount" class="result-count" aria-live="polite">240 items</span>
+        <button id="emergencyBtn" type="button" class="emergency-btn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 2.5 20h19L12 3Z"/>
+            <path d="M12 9.5v4.5"/>
+            <circle cx="12" cy="16.8" r="0.6" fill="currentColor"/>
+          </svg>
+          <span data-text="emergencyBtn">Ate it already?</span>
+        </button>
+      </div>
+
+      <div id="quickWrap" class="quick-wrap">
+        <span class="quick-label" data-text="quickLabel">Quick check</span>
+        <div id="quickChips" class="quick-chips"></div>
+      </div>
+
+      <div class="filter-bar">
+        <div id="speciesTabs" class="segmented" role="group" aria-label="Pet filter"></div>
+        <div id="statusTabs" class="status-tabs" role="group"></div>
+      </div>
+      <div id="categoryTabs" class="category-tabs" role="group"></div>
+    </section>
+
+    <section id="foodList" class="food-grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state" hidden>
+      <p id="emptyTitle" class="empty-title" data-text="noResults">No matching foods found.</p>
+      <p id="emptyHint" class="empty-hint" data-text="noResultsHint">Try a simpler keyword or reset filters.</p>
+      <button id="resetFilters" type="button" class="btn-secondary" data-text="resetFilters">Reset filters</button>
+    </div>
+
+    <footer class="page-footer">
+      <p data-text="disclaimer"></p>
+      <button id="openInstallHint" type="button" class="text-link" data-text="installLink">Add to Home Screen &amp; Backup</button>
+    </footer>
+  </main>
+
+  <dialog id="detailDialog" class="sheet-dialog" aria-labelledby="detailTitle">
+    <form method="dialog" class="dialog-head">
+      <div class="dialog-title-wrap">
+        <span id="detailCat" class="cat-badge"></span>
+        <h2 id="detailTitle"></h2>
+        <p id="detailSub" class="detail-sub"></p>
+      </div>
+      <button id="closeDetail" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <div id="detailVerdicts" class="verdict-grid"></div>
+      <p id="detailSummary" class="detail-summary"></p>
+
+      <div class="detail-block">
+        <h3 data-text="detailTipTitle">Preparation &amp; Notes</h3>
+        <p id="detailTip"></p>
+      </div>
+
+      <div id="detailSymBlock" class="detail-block sym-block">
+        <h3 data-text="detailSymTitle">Possible Symptoms</h3>
+        <p id="detailSym"></p>
+      </div>
+
+      <button id="detailEmergencyBtn" type="button" class="btn-danger-outline" hidden data-text="detailWhatIf">What to do if eaten</button>
+
+      <div class="detail-actions">
+        <button id="detailSaveBtn" type="button" class="btn-action"></button>
+        <button id="detailCopyBtn" type="button" class="btn-action" data-text="copyBtn">Copy summary</button>
+        <button id="detailShareBtn" type="button" class="btn-action" data-text="shareBtn">Share</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="emergencyDialog" class="sheet-dialog" aria-labelledby="emergencyTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="emergencyTitle" data-text="emergencyTitle">What to Do If Your Pet Ate Something Unsafe</h2>
+      <button id="closeEmergency" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p class="em-intro" data-text="emIntro"></p>
+      <ol class="em-steps">
+        <li>
+          <strong data-text="emStep1Title"></strong>
+          <p data-text="emStep1Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep2Title"></strong>
+          <p data-text="emStep2Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep3Title"></strong>
+          <p data-text="emStep3Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep4Title"></strong>
+          <p data-text="emStep4Body"></p>
+        </li>
+      </ol>
+      <p class="em-note" data-text="emNote"></p>
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog" class="sheet-dialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <section class="help-section" id="backupSection">
+        <h3 data-text="backupTitle">Saved List &amp; JSON Backup</h3>
+        <p data-text="backupHint"></p>
+        <div class="backup-actions">
+          <button id="exportJson" type="button" class="btn-action" data-text="exportBtn">Export JSON</button>
+          <button id="importJsonBtn" type="button" class="btn-action" data-text="importBtn">Import JSON</button>
+          <button id="clearSaved" type="button" class="btn-action btn-muted" data-text="clearSavedBtn">Clear saved</button>
+          <input id="importJsonFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <span id="backupStatus" class="status-note" role="status"></span>
+      </section>
+
+      <!-- web:install -->
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="pet-toxic-check.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+      <!-- /web:install -->
+
+      <section class="help-section">
+        <h3 data-text="dataSourceTitle">Sources &amp; Beta Scope</h3>
+        <p data-text="dataSourceBody"></p>
+        <p class="beta-note" data-text="betaLangNote"></p>
+      </section>
+
+      <footer>
+        <p data-text="author"></p>
+        <div class="footer-links">
+          <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pet-toxic-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+          <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>

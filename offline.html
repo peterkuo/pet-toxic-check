@@ -1,0 +1,3502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Pet Safe Foods — fast offline safety lookup for 240+ common foods, snacks, drinks, and plants for dogs and cats.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pet Safe Foods">
+  <meta property="og:description" content="Fast offline safety lookup for 240+ foods and household toxins for dogs and cats.">
+  <title>Pet Safe Foods</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f4ee;
+  --surface: #fffef9;
+  --surface-soft: #eeebe2;
+  --ink: #242d27;
+  --soft: #59635c;
+  --accent: #2f5d46;
+  --accent-soft: #e6efe9;
+  --line: #dedbd0;
+  --line-strong: #c9c4b5;
+
+  --safe-ink: #1e523a;
+  --safe-bg: #e7f3ec;
+  --safe-border: #bddcc8;
+
+  --caution-ink: #7a4b00;
+  --caution-bg: #fbf1d8;
+  --caution-border: #e6cfa0;
+
+  --toxic-ink: #8f1d24;
+  --toxic-bg: #fce9e9;
+  --toxic-border: #e6b8ba;
+
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 64px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  overflow-x: clip;
+}
+main {
+  width: min(100%, 60rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button, select, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.title-stack { min-width: 0; }
+.title-stack h1 {
+  margin: 0;
+  font-size: clamp(1rem, 2.8vw, 1.32rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.meta-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--soft);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.author-tag { opacity: 0.88; }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+#language {
+  min-width: 5.8rem;
+  max-width: 9.2rem;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+  background: var(--surface);
+  border-color: var(--line);
+}
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border-color: var(--line);
+}
+@media (max-width: 480px) {
+  .app-header { flex-wrap: wrap; }
+  .brand-group { flex: 1 1 8.5rem; }
+  #language { min-width: 5.2rem; max-width: 6.9rem; font-size: 0.82rem; padding: 6px 6px; }
+}
+
+/* Search Panel */
+.search-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  color: var(--soft);
+  pointer-events: none;
+}
+#search {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 48px 10px 42px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 1rem;
+  color: var(--ink);
+  appearance: none;
+}
+html[dir="rtl"] #search {
+  padding: 10px 42px 10px 48px;
+}
+#search::-webkit-search-cancel-button { display: none; }
+#search:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(47, 93, 70, 0.14);
+}
+#clearSearch {
+  position: absolute;
+  inset-inline-end: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0;
+}
+#clearSearch[hidden] { display: none; }
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.result-count {
+  font-size: 0.88rem;
+  color: var(--soft);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.emergency-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--toxic-bg);
+  border: 1px solid var(--toxic-border);
+  color: var(--toxic-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .emergency-btn { min-height: 44px; }
+}
+
+.quick-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quick-wrap[hidden] { display: none; }
+.quick-label {
+  font-size: 0.78rem;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.quick-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chip-quick {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .chip-quick { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; }
+  .status-chip { min-height: 36px; padding: 4px 8px; font-size: 0.79rem; }
+  .cat-chip { min-height: 36px; padding: 4px 8px; font-size: 0.79rem; }
+  .status-tabs, .category-tabs, .quick-chips { gap: 5px; }
+}
+
+/* Filters */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.segmented {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  min-width: 52px;
+  padding: 4px 11px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fffef9;
+}
+@media (max-width: 600px) {
+  .segmented { width: 100%; }
+  .seg-btn { flex: 1 1 0; min-height: 42px; padding: 6px 6px; }
+}
+
+.status-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.83rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.status-chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+}
+.dot-toxic { background: var(--toxic-ink); }
+.dot-caution { background: var(--caution-ink); }
+.dot-safe { background: var(--safe-ink); }
+.status-chip .num {
+  color: var(--soft);
+  font-size: 0.78rem;
+}
+.status-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fffef9;
+}
+.status-chip[aria-pressed="true"] .num { color: #e2dfd5; }
+.status-chip[data-status="toxic"][aria-pressed="true"] { background: var(--toxic-ink); border-color: var(--toxic-ink); }
+.status-chip[data-status="caution"][aria-pressed="true"] { background: var(--caution-ink); border-color: var(--caution-ink); }
+.status-chip[data-status="safe"][aria-pressed="true"] { background: var(--safe-ink); border-color: var(--safe-ink); }
+.status-chip[aria-pressed="true"] .dot { background: #fffef9; }
+
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.cat-chip {
+  min-height: 36px;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cat-chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Food Grid */
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
+  gap: 10px;
+}
+.food-card {
+  position: relative;
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+.food-card.card-emergency { border-color: var(--toxic-border); }
+.food-card-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 12px 10px 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: start;
+  min-height: 92px;
+}
+html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 10px; }
+.food-card-main:hover { background: #fbf9f3; }
+.card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline-end: 34px;
+}
+.food-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.food-alt {
+  font-size: 0.8rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge-safe { background: var(--safe-bg); color: var(--safe-ink); border-color: var(--safe-border); }
+.badge-caution { background: var(--caution-bg); color: var(--caution-ink); border-color: var(--caution-border); }
+.badge-toxic { background: var(--toxic-bg); color: var(--toxic-ink); border-color: var(--toxic-border); }
+.badge-emergency { font-weight: 700; box-shadow: inset 0 0 0 1px var(--toxic-ink); }
+.food-summary {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--soft);
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.fav-btn {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--line-strong);
+  display: grid;
+  place-items: center;
+}
+.fav-btn:hover { background: var(--bg); color: var(--ink); }
+.fav-btn[aria-pressed="true"] { color: #b7791f; }
+
+/* Empty state & footer */
+.empty-state {
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  padding: 28px 16px;
+  text-align: center;
+}
+.empty-state[hidden] { display: none; }
+.empty-title { margin: 0 0 6px; font-weight: 700; font-size: 1rem; }
+.empty-hint { margin: 0 0 14px; font-size: 0.9rem; color: var(--soft); }
+.btn-secondary {
+  padding: 8px 16px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-strong);
+  font-weight: 600;
+}
+.page-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--soft);
+  padding: 8px 4px 16px;
+}
+.page-footer p { margin: 0; max-width: 46rem; }
+.text-link {
+  min-height: 40px;
+  padding: 4px 12px;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.85rem;
+}
+
+/* Dialogs */
+.sheet-dialog {
+  color: inherit;
+  width: min(94vw, 32rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 0;
+  box-shadow: 0 18px 48px rgba(36, 45, 39, 0.22);
+}
+.sheet-dialog::backdrop { background: rgba(30, 36, 32, 0.48); }
+.dialog-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  z-index: 2;
+}
+.dialog-title-wrap { min-width: 0; }
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.cat-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+.detail-sub {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.icon-close {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.dialog-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Detail Dialog Content */
+.verdict-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.verdict-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.verdict-box.verdict-safe { background: var(--safe-bg); color: var(--safe-ink); border-color: var(--safe-border); }
+.verdict-box.verdict-caution { background: var(--caution-bg); color: var(--caution-ink); border-color: var(--caution-border); }
+.verdict-box.verdict-toxic { background: var(--toxic-bg); color: var(--toxic-ink); border-color: var(--toxic-border); }
+.verdict-species {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.verdict-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.detail-summary {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.detail-block {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.detail-block h3 {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  color: var(--soft);
+}
+.detail-block p {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sym-block {
+  background: var(--toxic-bg);
+  border-color: var(--toxic-border);
+}
+.sym-block h3 { color: var(--toxic-ink); }
+.btn-danger-outline {
+  width: 100%;
+  background: var(--toxic-bg);
+  border: 1.5px solid var(--toxic-ink);
+  color: var(--toxic-ink);
+  font-weight: 700;
+  padding: 10px 14px;
+}
+.btn-danger-outline[hidden] { display: none; }
+.detail-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-action {
+  flex: 1 1 auto;
+  padding: 8px 12px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-action.is-saved {
+  background: #fbf1d8;
+  border-color: #d7b261;
+  color: #7a4b00;
+}
+.btn-muted { color: var(--soft); }
+
+/* Emergency Dialog */
+.em-intro {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--toxic-bg);
+  border: 1px solid var(--toxic-border);
+  color: var(--toxic-ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.em-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.em-steps li {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.em-steps strong { display: block; margin-bottom: 4px; font-size: 0.96rem; }
+.em-steps p { margin: 0; font-size: 0.9rem; color: var(--soft); line-height: 1.5; }
+.em-note {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--soft);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+/* Help Dialog */
+.help-section h3 { margin: 0 0 4px; font-size: 0.98rem; }
+.help-section p { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.5; color: var(--soft); }
+.backup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.status-note { display: block; font-size: 0.86rem; color: var(--accent); min-height: 1.2em; margin-top: 4px; }
+.beta-note {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent) !important;
+  font-size: 0.84rem !important;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 4px; font-size: 0.9rem; }
+#offline {
+  display: block;
+  text-align: center;
+  padding: 10px 14px;
+  background: var(--accent);
+  color: #fffef9;
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#offline small { font-weight: 400; opacity: 0.85; font-size: 0.82rem; }
+#helpDialog h3 { margin-bottom: 0.25rem; font-size: 0.98rem; }
+#helpDialog p { margin-top: 0.15rem; font-size: 0.92rem; }
+
+/* History Version Chooser */
+#versions { margin-block: 0.5rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; color: var(--accent); }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--soft); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-soft);
+  text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="15.2" rx="4.2" ry="3.4"/>
+            <circle cx="7.2" cy="10.2" r="1.65"/>
+            <circle cx="10.4" cy="7.2" r="1.65"/>
+            <circle cx="13.8" cy="7.2" r="1.65"/>
+            <circle cx="16.9" cy="10.2" r="1.65"/>
+          </svg>
+        </span>
+        <div class="title-stack">
+          <h1 id="appTitle" data-text="appTitle">Pet Safe Foods</h1>
+          <div class="meta-line" dir="ltr">
+            <small id="version">v001 · Beta</small>
+            <span class="author-tag">by TaiOne</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="search-panel" aria-label="Search">
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.8-3.8"/>
+        </svg>
+        <input id="search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search food, alias, or symptom…" aria-label="Search foods">
+        <button id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+
+      <div class="status-row">
+        <span id="resultCount" class="result-count" aria-live="polite">240 items</span>
+        <button id="emergencyBtn" type="button" class="emergency-btn" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 2.5 20h19L12 3Z"/>
+            <path d="M12 9.5v4.5"/>
+            <circle cx="12" cy="16.8" r="0.6" fill="currentColor"/>
+          </svg>
+          <span data-text="emergencyBtn">Ate it already?</span>
+        </button>
+      </div>
+
+      <div id="quickWrap" class="quick-wrap">
+        <span class="quick-label" data-text="quickLabel">Quick check</span>
+        <div id="quickChips" class="quick-chips"></div>
+      </div>
+
+      <div class="filter-bar">
+        <div id="speciesTabs" class="segmented" role="group" aria-label="Pet filter"></div>
+        <div id="statusTabs" class="status-tabs" role="group"></div>
+      </div>
+      <div id="categoryTabs" class="category-tabs" role="group"></div>
+    </section>
+
+    <section id="foodList" class="food-grid" aria-live="polite"></section>
+
+    <div id="emptyState" class="empty-state" hidden>
+      <p id="emptyTitle" class="empty-title" data-text="noResults">No matching foods found.</p>
+      <p id="emptyHint" class="empty-hint" data-text="noResultsHint">Try a simpler keyword or reset filters.</p>
+      <button id="resetFilters" type="button" class="btn-secondary" data-text="resetFilters">Reset filters</button>
+    </div>
+
+    <footer class="page-footer">
+      <p data-text="disclaimer"></p>
+      <button id="openInstallHint" type="button" class="text-link" data-text="installLink">Add to Home Screen &amp; Backup</button>
+    </footer>
+  </main>
+
+  <dialog id="detailDialog" class="sheet-dialog" aria-labelledby="detailTitle">
+    <form method="dialog" class="dialog-head">
+      <div class="dialog-title-wrap">
+        <span id="detailCat" class="cat-badge"></span>
+        <h2 id="detailTitle"></h2>
+        <p id="detailSub" class="detail-sub"></p>
+      </div>
+      <button id="closeDetail" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <div id="detailVerdicts" class="verdict-grid"></div>
+      <p id="detailSummary" class="detail-summary"></p>
+
+      <div class="detail-block">
+        <h3 data-text="detailTipTitle">Preparation &amp; Notes</h3>
+        <p id="detailTip"></p>
+      </div>
+
+      <div id="detailSymBlock" class="detail-block sym-block">
+        <h3 data-text="detailSymTitle">Possible Symptoms</h3>
+        <p id="detailSym"></p>
+      </div>
+
+      <button id="detailEmergencyBtn" type="button" class="btn-danger-outline" hidden data-text="detailWhatIf">What to do if eaten</button>
+
+      <div class="detail-actions">
+        <button id="detailSaveBtn" type="button" class="btn-action"></button>
+        <button id="detailCopyBtn" type="button" class="btn-action" data-text="copyBtn">Copy summary</button>
+        <button id="detailShareBtn" type="button" class="btn-action" data-text="shareBtn">Share</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="emergencyDialog" class="sheet-dialog" aria-labelledby="emergencyTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="emergencyTitle" data-text="emergencyTitle">What to Do If Your Pet Ate Something Unsafe</h2>
+      <button id="closeEmergency" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p class="em-intro" data-text="emIntro"></p>
+      <ol class="em-steps">
+        <li>
+          <strong data-text="emStep1Title"></strong>
+          <p data-text="emStep1Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep2Title"></strong>
+          <p data-text="emStep2Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep3Title"></strong>
+          <p data-text="emStep3Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep4Title"></strong>
+          <p data-text="emStep4Body"></p>
+        </li>
+      </ol>
+      <p class="em-note" data-text="emNote"></p>
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog" class="sheet-dialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <section class="help-section" id="backupSection">
+        <h3 data-text="backupTitle">Saved List &amp; JSON Backup</h3>
+        <p data-text="backupHint"></p>
+        <div class="backup-actions">
+          <button id="exportJson" type="button" class="btn-action" data-text="exportBtn">Export JSON</button>
+          <button id="importJsonBtn" type="button" class="btn-action" data-text="importBtn">Import JSON</button>
+          <button id="clearSaved" type="button" class="btn-action btn-muted" data-text="clearSavedBtn">Clear saved</button>
+          <input id="importJsonFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <span id="backupStatus" class="status-note" role="status"></span>
+      </section>
+
+    <p data-text="fixedVersion"></p>
+
+      <section class="help-section">
+        <h3 data-text="dataSourceTitle">Sources &amp; Beta Scope</h3>
+        <p data-text="dataSourceBody"></p>
+        <p class="beta-note" data-text="betaLangNote"></p>
+      </section>
+
+      <footer>
+        <p data-text="author"></p>
+        <div class="footer-links">
+          <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pet-toxic-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+          <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const DOMAIN_EN = {
+  "appTitle": "Pet Safe Foods",
+  "appSubtitle": "Offline dog & cat toxicity check",
+  "searchPlaceholder": "Search food, alias, or symptom…",
+  "searchLabel": "Search foods",
+  "clearSearch": "Clear search",
+  "emergencyBtn": "Ate it already?",
+  "quickLabel": "Quick check",
+  "speciesLabel": "Pet filter",
+  "speciesAll": "Both",
+  "speciesDog": "Dog",
+  "speciesCat": "Cat",
+  "statusAll": "All",
+  "statusToxic": "Toxic",
+  "statusCaution": "Caution",
+  "statusSafe": "Safe",
+  "statusSaved": "Saved",
+  "statusEmergency": "Emergency",
+  "dogLabel": "Dog",
+  "catLabel": "Cat",
+  "savedEmpty": "No saved items yet. Tap the star icon on any food to bookmark it.",
+  "noResults": "No matching foods found.",
+  "noResultsHint": "Try a simpler keyword (English or Chinese) or reset filters.",
+  "resetFilters": "Reset filters",
+  "disclaimer": "Quick reference only — not a substitute for veterinary advice. Sensitivity depends on size, age, health, and amount eaten.",
+  "installLink": "Add to Home Screen & Backup",
+  "detailTipTitle": "Preparation & Notes",
+  "detailSymTitle": "Possible Symptoms",
+  "detailWhatIf": "What to do if eaten",
+  "saveBtn": "Save",
+  "savedBtn": "Saved",
+  "copyBtn": "Copy summary",
+  "copied": "Summary copied",
+  "shareBtn": "Share",
+  "shared": "Link copied",
+  "copyFailed": "Copy unavailable on this device",
+  "emergencyTitle": "What to Do If Your Pet Ate Something Unsafe",
+  "emIntro": "Stay calm and act quickly. Do not wait for symptoms to appear after high-risk items (grapes, xylitol, dark chocolate, true lilies, onion/garlic, sago palm).",
+  "emStep1Title": "1. Remove remaining food & keep packaging",
+  "emStep1Body": "Take the item away safely and photograph the ingredient list (especially xylitol, cocoa %, or grape/raisin content).",
+  "emStep2Title": "2. Do NOT induce vomiting on your own",
+  "emStep2Body": "Never use salt water, hydrogen peroxide, or DIY tricks. Salt water can cause fatal sodium poisoning and caustic items worsen burns.",
+  "emStep3Title": "3. Note 4 essential details",
+  "emStep3Body": "Species & approximate weight, time eaten, estimated amount/concentration, and any current behavior or symptoms.",
+  "emStep4Title": "4. Call your vet or a 24H animal ER immediately",
+  "emStep4Body": "Bring the pet and packaging. International reference: ASPCA Animal Poison Control (+1 888-426-4435, US consultation fee may apply), or search your nearest local 24H vet clinic.",
+  "emNote": "Even small delays matter for xylitol, true lilies (cats), and grapes/raisins (dogs).",
+  "backupTitle": "Saved List & JSON Backup",
+  "backupHint": "Bookmarks are stored only on this device. Export a JSON file anytime to back up or move between devices.",
+  "exportBtn": "Export JSON",
+  "importBtn": "Import JSON",
+  "clearSavedBtn": "Clear saved",
+  "exportDone": "Backup exported",
+  "importDone": "Imported {n} saved items.",
+  "importFailed": "Invalid backup file.",
+  "clearSavedDone": "Saved list cleared.",
+  "clearSavedConfirm": "Remove all {n} saved items?",
+  "dataSourceTitle": "Sources & Beta Scope",
+  "dataSourceBody": "Compiled from general veterinary toxicology consensus (ASPCA Animal Poison Control, Merck Veterinary Manual, FDA, AVMA). Always consult a licensed veterinarian for diagnosis.",
+  "betaLangNote": "Beta note: full food database guidance is currently curated in English and Traditional Chinese. Full 18-language translations will follow before graduating from Beta.",
+  "countLabel": "{n} items",
+  "emergencyCountNote": "Emergency risk",
+  "viewDetail": "View details",
+  "favAdd": "Save item",
+  "favRemove": "Remove saved item",
+  "shareTitle": "Pet Safe Foods",
+  "shareSafe": "Safe",
+  "shareCaution": "Caution",
+  "shareToxic": "Toxic",
+  "shareEmergency": "Emergency toxin"
+};
+
+const DOMAIN_ZH_TW = {
+  "appTitle": "貓狗飲食禁忌",
+  "appSubtitle": "離線秒查貓狗能否食用與中毒風險",
+  "searchPlaceholder": "搜尋食材、俗名或症狀（葡萄、洋蔥…）",
+  "searchLabel": "搜尋食材或植物",
+  "clearSearch": "清除搜尋",
+  "emergencyBtn": "誤食怎麼辦？",
+  "quickLabel": "高頻快查",
+  "speciesLabel": "寵物切換",
+  "speciesAll": "雙寵對照",
+  "speciesDog": "狗",
+  "speciesCat": "貓",
+  "statusAll": "全部",
+  "statusToxic": "紅燈禁忌",
+  "statusCaution": "黃燈注意",
+  "statusSafe": "綠燈安心",
+  "statusSaved": "已收藏",
+  "statusEmergency": "劇毒急診",
+  "dogLabel": "狗",
+  "catLabel": "貓",
+  "savedEmpty": "尚未收藏任何食材。點選卡片右上角的星號即可收藏。",
+  "noResults": "找不到符合的食材或植物。",
+  "noResultsHint": "試試更短的關鍵字（支援繁簡中文與英文），或重設篩選條件。",
+  "resetFilters": "重設篩選",
+  "disclaimer": "本表僅供日常快速參考，不能取代獸醫師診斷；每隻毛孩體型、年齡、病史與攝入劑量不同，誤食或異常請立即就醫。",
+  "installLink": "加入主畫面與資料備份",
+  "detailTipTitle": "處理方式與注意事項",
+  "detailSymTitle": "可能出現的中毒或不適症狀",
+  "detailWhatIf": "查看誤食急救 4 步驟",
+  "saveBtn": "收藏",
+  "savedBtn": "已收藏",
+  "copyBtn": "複製摘要",
+  "copied": "已複製摘要文字",
+  "shareBtn": "分享",
+  "shared": "已複製查詢連結",
+  "copyFailed": "此裝置不支援自動複製",
+  "emergencyTitle": "誤食禁忌食物急救 4 步驟",
+  "emIntro": "保持冷靜並迅速處理。若誤食葡萄／葡萄乾、木糖醇、黑巧克力、百合花（貓）、蔥蒜韭或蘇鐵，請勿等到症狀出現才就醫。",
+  "emStep1Title": "1. 立刻移開剩餘食物與包裝",
+  "emStep1Body": "先防止繼續啃食，並拍下成分表（特別留意木糖醇、可可濃度、葡萄／洋蔥粉成分）。",
+  "emStep2Title": "2. 絕對不要自行催吐",
+  "emStep2Body": "切勿使用濃鹽水或雙氧水灌餵！濃鹽水恐導致致命高血鈉，腐蝕性或尖銳異物則會二度灼傷食道。",
+  "emStep3Title": "3. 記下 4 項就醫關鍵資訊",
+  "emStep3Body": "寵物種類與概估體重、誤食時間、大概份量或濃度，以及目前是否出現嘔吐、發抖等症狀。",
+  "emStep4Title": "4. 立即聯繫獸醫院或 24H 動物急診",
+  "emStep4Body": "帶上剩餘包裝立即出發。若人在美國可參考 ASPCA 動物毒物專線（+1 888-426-4435，可能收諮詢費）；台灣與其他地區請直接聯繫最近 24H 急診動物醫院。",
+  "emNote": "對狗的木糖醇／葡萄、以及對貓的百合花而言，越早送醫搶救成功率越高。",
+  "backupTitle": "收藏清單與 JSON 備份",
+  "backupHint": "收藏只保存在此裝置的瀏覽器本機，不會上傳。可隨時匯出 JSON 備份或換機匯入。",
+  "exportBtn": "匯出 JSON 備份",
+  "importBtn": "匯入 JSON 備份",
+  "clearSavedBtn": "清空收藏",
+  "exportDone": "已下載 JSON 備份檔",
+  "importDone": "已匯入 {n} 筆收藏。",
+  "importFailed": "備份檔格式不正確。",
+  "clearSavedDone": "已清空收藏清單。",
+  "clearSavedConfirm": "確定清除全部 {n} 筆收藏嗎？",
+  "dataSourceTitle": "資料來源與 Beta 說明",
+  "dataSourceBody": "內容整理自獸醫毒理學公開共識（ASPCA Animal Poison Control、Merck Veterinary Manual、FDA、AVMA）。僅供速查輔助，臨床處置請以執業獸醫師為準。",
+  "betaLangNote": "Beta 說明：本版已完整提供「繁體中文＋英文」雙語介面與 243 項食材庫；其餘語系將在轉正式版前補齊。",
+  "countLabel": "共 {n} 項",
+  "emergencyCountNote": "劇毒急診",
+  "viewDetail": "查看詳情",
+  "favAdd": "加入收藏",
+  "favRemove": "取消收藏",
+  "shareTitle": "貓狗飲食禁忌速查表",
+  "shareSafe": "安心",
+  "shareCaution": "注意",
+  "shareToxic": "禁忌",
+  "shareEmergency": "劇毒急診"
+};
+
+const BASE_MESSAGES = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다。",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+const messages = {};
+for (const [code, base] of Object.entries(BASE_MESSAGES)) {
+  if (code === 'zh-TW') messages[code] = Object.assign({}, base, DOMAIN_ZH_TW);
+  else if (code === 'zh-CN') messages[code] = Object.assign({}, base, DOMAIN_EN, { appTitle: '猫狗饮食禁忌' });
+  else messages[code] = Object.assign({}, base, DOMAIN_EN);
+}
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Curated offline food & household toxin reference for dogs and cats.
+// Compiled from general veterinary toxicology consensus (ASPCA Animal Poison Control,
+// Merck Veterinary Manual, FDA, AVMA). For quick reference only; never replaces a vet.
+const FOOD_CATEGORIES = Object.freeze([
+  { id: 'all', en: 'All', zh: '全部' },
+  { id: 'fruit', en: 'Fruits', zh: '水果' },
+  { id: 'veg', en: 'Vegetables', zh: '蔬菜菇類' },
+  { id: 'protein', en: 'Meat & Seafood', zh: '肉蛋海鮮' },
+  { id: 'grain', en: 'Grains & Nuts', zh: '穀物堅果' },
+  { id: 'dairy', en: 'Dairy', zh: '乳製品' },
+  { id: 'snack', en: 'Snacks & Sweets', zh: '零食甜點' },
+  { id: 'seasoning', en: 'Drinks & Spices', zh: '飲品調味' },
+  { id: 'plant', en: 'Plants & Oils', zh: '植物精油' }
+]);
+
+// Compact record shape:
+// [id, cat, zh, en, alias, dogStatus, catStatus, zhSum, enSum, zhTip, enTip, zhSym, enSym, pop]
+// Status codes: 'S' safe, 'C' caution, 'T' toxic, 'E' emergency/severe toxic.
+const PET_FOODS_RAW = [
+  // ═══ FRUITS (44) ═══
+  ['grapes-raisins','fruit','葡萄 / 葡萄乾','Grapes & Raisins','葡萄干提子巨峰黑葡萄无籽葡萄葡萄汁 currant sultana wine grape grapejuice','E','T',
+    '極高風險：無已知安全劑量，可能引發急性腎衰竭','Extreme risk: no safe dose; acute kidney failure',
+    '狗只要少量葡萄或葡萄乾即可能致死，對貓亦有中毒與腎臟風險，務必完全避免。','Even a small amount can cause fatal kidney failure in dogs. Avoid completely for cats as well.',
+    '嘔吐、腹瀉、嗜睡、食慾不振、腹痛、無尿或少尿（急性腎衰竭）。','Vomiting, diarrhea, lethargy, loss of appetite, abdominal pain, reduced or absent urination.',1],
+  ['apple','fruit','蘋果（去籽去核）','Apple (Seedless)','苹果去核苹果片蘋果皮 apple slices','S','S',
+    '去核果肉安心，低熱量又富含纖維','Safe without seeds or core; crisp, fiber-rich treat',
+    '務必去除果核、種子與果梗（種子含微量氰苷），切薄片少量給予；蘋果皮可洗淨保留。','Always remove core, seeds (trace cyanogenic compounds), and stem. Offer thin bite-size slices.',
+    '誤吞大量果核可能造成窒息、腸阻塞或氰化物中毒不適。','Swallowing cores/seeds poses choking, GI obstruction, or cyanide risks.',6],
+  ['banana','fruit','香蕉','Banana','香蕉芭蕉香焦 banana peel','S','C',
+    '熟果肉少量安心，含鉀與纖維但糖分偏高','Safe in small bites for dogs; sugary treat for cats',
+    '去皮切小塊當獎勵即可，避免過量以免軟便或變胖；果皮難消化切勿餵食。','Peel completely and serve small pieces as an occasional treat. High sugar means tiny portions for cats.',
+    '過量可能引起腹瀉、脹氣或體重增加；誤食果皮可能嘔吐。','Excess sugar may cause diarrhea or weight gain; peels can cause vomiting.',9],
+  ['blueberry','fruit','藍莓','Blueberry','蓝莓浆果 blueberries','S','S',
+    '低卡抗氧化好水果，貓狗皆可少量享用','Safe low-calorie antioxidant snack for dogs and cats',
+    '徹底洗淨即可生食，小型犬與貓可切半或壓碎防噎。','Wash thoroughly. Serve whole for larger dogs or halved/mashed for small pets.',
+    '過量可能因糖分與纖維造成輕微軟便。','Large amounts may cause mild loose stools.',10],
+  ['strawberry','fruit','草莓','Strawberry','草莓士多啤梨 strawberries','S','S',
+    '洗淨去蒂少量安心，含維生素 C 與纖維','Safe in moderation with green tops removed',
+    '去除葉蒂洗淨切小塊；糖分高，忌餵罐頭糖漬或含木糖醇果醬。','Remove stems, wash well, and slice. Avoid canned syrup or sweetened jams.',
+    '吃太多可能引起腸胃不適或腹瀉。','Too many may trigger mild GI upset or diarrhea.',11],
+  ['watermelon','fruit','西瓜（去籽去皮）','Watermelon (Seedless)','西瓜红西瓜黄西瓜西瓜皮 watermelon rind seeds','S','S',
+    '補水清爽低卡，去籽去皮果肉可安心少量吃','Safe hydrating treat without seeds or rind',
+    '務必挑掉黑色籽並切除硬白皮，避免卡喉或難以消化；貓對甜味不敏感，微量即可。','Remove all seeds and green/white rind first. Serve small chilled cubes.',
+    '吞食硬皮或大量西瓜籽可能引起嘔吐、腸胃阻塞或腹瀉。','Rind or many seeds can cause vomiting, GI blockage, or diarrhea.',12],
+  ['mango','fruit','芒果（去皮去核）','Mango (Pitted)','芒果爱文芒果土芒果 mango pit skin','S','C',
+    '熟果肉少量可，果核與果皮必須完全移除','Ripe flesh is safe in moderation; remove skin and pit',
+    '芒果皮難消化且含刺激性汁液，果核極大易卡喉或腸阻塞；含糖高應限量。','Peel completely and discard the large pit. Sugar content warrants small portions.',
+    '誤吞果核可能造成窒息或腸道阻塞；過量易腹瀉。','Swallowing the pit risks choking or obstruction; excess sugar causes diarrhea.',16],
+  ['pineapple','fruit','鳳梨（去皮去芯）','Pineapple (Fresh)','菠萝凤梨罐头凤梨 pineapple core','S','C',
+    '新鮮果肉少量可，罐頭糖水鳳梨不建議','Fresh ripe chunks safe in moderation; avoid canned syrup',
+    '切除硬皮與硬芯防卡喉，糖分與酸度高每次給一兩小塊即可。','Remove tough skin and fibrous core. Skip sugary canned pineapple.',
+    '吃太多易引起口腔刺激、反胃、嘔吐或軟便。','Excess acidity or sugar may cause GI upset or loose stool.',20],
+  ['papaya','fruit','木瓜（去皮去籽）','Papaya (Seedless)','木瓜青木瓜 papaya seeds','S','C',
+    '熟果肉助消化少量可，去皮去籽再餵食','Ripe seedless flesh safe in small pieces',
+    '去皮並把黑色木瓜籽完全刮除，一次少量；未熟青木瓜或木瓜籽具刺激性。','Peel and scoop out all seeds. Avoid unripe green papaya.',
+    '木瓜籽與過量果肉可能導致腹瀉、脹氣或消化不良。','Seeds or large portions can trigger diarrhea and GI upset.',21],
+  ['kiwi','fruit','奇異果（去皮）','Kiwi (Peeled)','猕猴桃奇异果黄金奇异果 kiwifruit','S','C',
+    '去皮少量可，毛皮難消化且維生素高','Small peeled bites safe for dogs; caution for cats',
+    '完全去皮切丁，每次 1–2 小片；果酸偏強、草酸鹽略高，腸胃敏感寵物少給。','Peel away fuzzy skin and serve tiny chunks sparingly.',
+    '過量易引起腸胃不適、嘔吐或軟便，果皮可能卡喉。','Overfeeding may cause GI upset; skins can irritate or choke.',22],
+  ['dragon-fruit','fruit','火龍果（白肉／紅肉）','Dragon Fruit','火龙果红龙果白龙果 pitaya','S','C',
+    '少量果肉安心，紅肉會暫時讓尿便偏紅','Safe in tiny cubes; red flesh may tint stool/urine',
+    '去皮切丁即可，紅肉品種食用後糞便或尿液可能偏粉紅屬正常，勿誤認血尿但要觀察。','Peel and offer small cubes. Red dragon fruit can harmlessly tint stool pink.',
+    '種子與高纖吃多容易腹瀉，糖分亦不低。','High fiber and sugar may cause loose stools.',23],
+  ['guava','fruit','芭樂（去籽）','Guava (Seedless)','番石榴芭乐红心芭乐 guava seeds','S','C',
+    '硬籽務必刮除，去籽果肉少量可食','Flesh ok without seeds; avoid hard seeds',
+    '芭樂籽極硬易造成消化不良或腸阻塞，只給少許去籽且洗淨的果肉。','Scoop out hard seeds carefully and feed only a small piece of flesh.',
+    '吞入大量硬籽可能便祕、腹痛或嘔吐。','Many hard seeds may cause constipation or GI irritation.',24],
+  ['wax-apple','fruit','蓮霧','Wax Apple (Java Apple)','莲雾黑珍珠莲雾 bell fruit rose apple','S','C',
+    '水分多熱量低，去蒂去籽切小塊少量安心','Safe crisp hydrating fruit once cored and seeded',
+    '去除蒂頭與中心籽心，切小塊即可；避免過量造成腸胃負擔。','Remove stem/core and slice small; offer sparingly.',
+    '過量水分與纖維可能引發軟便或拉肚子。','Large servings may cause loose stools.',25],
+  ['avocado','fruit','酪梨','Avocado','牛油果鳄梨酪梨籽酪梨皮 guacamole','C','C',
+    '注意避免：果皮果核含酪梨素且高脂，易胰臟炎與阻塞','Avoid: high fat, persin in skin/pit, obstruction hazard',
+    '雖不像鳥類那樣劇毒，但果肉脂肪極高易致腸胃炎或胰臟炎，果核與皮更是重大阻塞與刺激風險，建議不要餵。','Persin in skin/pit/leaves causes GI upset, high fat risks pancreatitis, and the pit is a major choking/obstruction hazard.',
+    '嘔吐、腹瀉、腹痛、食慾下降；誤吞果核會腸阻塞。','Vomiting, diarrhea, abdominal pain; pit ingestion can block the GI tract.',7],
+  ['cherry','fruit','櫻桃','Cherry','车厘子樱桃樱桃核 cherries pit','T','T',
+    '禁忌：果梗、葉與果核含氰化物，極易卡喉中毒','Toxic: pits, stems, and leaves contain cyanide',
+    '整顆櫻桃危險性高，狗貓常誤吞果核導致窒息、腸阻塞或氰化物中毒；除非完全去核且極微量，否則應避免。','Avoid whole cherries entirely. Pits, stems, and leaves contain cyanogenic glycosides and pose choking risks.',
+    '呼吸急促、瞳孔放大、牙齦鮮紅、嘔吐、休克或腸阻塞。','Rapid breathing, dilated pupils, bright red gums, vomiting, GI blockage, shock.',13],
+  ['peach','fruit','水蜜桃（去核）','Peach (Pitted)','桃子蜜桃水蜜桃核桃仁 peach pit','C','C',
+    '去核鮮果肉少量可，果核含氰化物且易卡喉','Small pitted fresh pieces ok; pits are toxic/choking',
+    '務必去核去皮，忌食糖漬罐頭水蜜桃；果核邊緣尖銳極易劃傷食道或造成阻塞。','Discard pit and stem completely. Avoid sugary canned peaches in syrup.',
+    '誤吞果核恐造成腸道阻塞或氰化物毒性；過量果肉易腹瀉。','Pits risk obstruction or cyanide toxicity; excess fruit causes diarrhea.',26],
+  ['plum','fruit','李子 / 蜜餞','Plum & Prune','李子黑布林西梅梅子蜜饯话梅 plum pit','T','T',
+    '避免：果核含氰苷且尖銳，蜜餞高糖高鹽更危險','Avoid: toxic sharp pit; dried/preserved plums high sugar/salt',
+    '整顆李子及台灣常見話梅、蜜餞（高鹽高糖甚至含代糖）一律禁止給貓狗吃。','Keep fresh plums, prunes, and salted preserved plums away from pets.',
+    '嘔吐、腹瀉、腹痛、呼吸困難、腸阻塞或鈉離子過高。','Vomiting, diarrhea, GI blockage, breathing issues, or salt toxicity from preserved plums.',27],
+  ['apricot','fruit','杏桃（去核）','Apricot (Pitted)','杏子杏仁果干杏桃干 apricot pit','C','C',
+    '僅熟去核果肉微量可，果核與葉梗含氰苷有毒','Pitted flesh sparingly; pit, stem, and leaves are toxic',
+    '果核、莖葉絕對不可碰；杏桃乾糖分濃縮亦不建議餵食。','Strictly discard pits, stems, and leaves. Skip sweetened dried apricots.',
+    '誤食果核可能導致呼吸困難、瞳孔放大、嘔吐或腸阻塞。','Pit ingestion can cause cyanide signs or intestinal obstruction.',28],
+  ['pear','fruit','水梨（去籽去核）','Pear (Seedless)','梨子雪梨鸭梨丰水梨梨皮 pear seeds','S','C',
+    '去核果肉少量安心，水分多清脆低脂','Safe peeled/seeded bite-size pieces in moderation',
+    '去除果核、種子與果梗，切小塊即可；忌餵糖水罐頭水梨。','Remove core, seeds, and stem before serving. Skip canned pears in syrup.',
+    '過量糖分或誤食果核可能引起腹瀉或腸胃不適。','Excess amounts may cause diarrhea; seeds contain trace cyanide.',29],
+  ['cantaloupe','fruit','哈密瓜 / 香瓜','Cantaloupe / Melon','哈密瓜甜瓜香瓜网纹瓜 honeydew melon','S','C',
+    '去皮去籽少量安心，但含糖高糖尿病寵物避免','Safe seedless flesh in small bites; sugary for diabetics',
+    '去除硬皮與籽囊，切丁少量給；對貓只作極偶爾小口嘗試。','Remove rind and seeds. Feed small cubes occasionally; skip for diabetic pets.',
+    '過量可能引起軟便或血糖波動。','Too much can trigger diarrhea or blood sugar spikes.',30],
+  ['orange','fruit','橘子 / 柳丁','Orange & Tangerine','橘子柑橘柳橙橙子橘皮橙籽 citrus peel','C','T',
+    '狗可極少量去皮去籽果肉；貓忌柑橘精油與果酸','Dogs: tiny peeled segment ok; Cats: avoid citrus oils',
+    '柑橘類果皮、籽、葉含檸檬烯與補骨脂素，對貓具明顯刺激與毒性，貓應完全避免。','Peels, seeds, and essential oils are toxic to cats and irritate dogs. Avoid citrus for cats.',
+    '流口水、嘔吐、腹瀉、畏光、抑鬱或口腔發炎。','Drooling, vomiting, diarrhea, depression, photosensitivity.',17],
+  ['lemon-lime','fruit','檸檬 / 萊姆','Lemon & Lime','柠檬青柠酸柑柠檬皮柠檬汁 citrus','T','T',
+    '禁忌：高酸與柑橘精油對貓狗皆有刺激與毒性','Toxic: citric acid and essential oils harm both species',
+    '不論果肉、果皮或檸檬水都不要給寵物喝或舔，貓對檸檬烯特別敏感。','Do not give fruit, peel, or lemon water. Cats are especially sensitive to limonene.',
+    '嘔吐、腹瀉、大量流口水、無力、顫抖或皮膚光敏感。','Vomiting, diarrhea, drooling, weakness, tremors, photosensitivity.',31],
+  ['grapefruit','fruit','葡萄柚','Grapefruit','西柚葡萄柚汁红西柚','T','T',
+    '禁忌：含補骨脂素與精油，恐傷腸胃與神經','Toxic: psoralens and oils irritate GI and CNS',
+    '果皮與汁液具刺激性，且可能干擾部分藥物代謝，貓狗皆應完全避免。','Keep all parts away; can also interfere with liver metabolism of certain medications.',
+    '嘔吐、腹瀉、流口水、畏光或精神沉鬱。','Vomiting, diarrhea, drooling, photosensitivity, depression.',32],
+  ['pomelo','fruit','柚子 / 文旦','Pomelo','文旦柚子柚子皮中秋柚子','T','T',
+    '禁忌：含柑橘精油與補骨脂素，切忌套柚子帽舔咬','Toxic: citrus oils and psoralens; no pomelo-peel hats',
+    '中秋節常見替寵物戴柚子帽，但貓狗舔到柚子皮精油可能引發神經與腸胃中毒，務必避免。','Never let pets chew or lick pomelo peel (including DIY peel hats).',
+    '嘔吐、腹瀉、流口水、無力、歩態不穩或口腔潰瘍。','Vomiting, diarrhea, drooling, lethargy, unsteady gait.',18],
+  ['starfruit','fruit','楊桃','Starfruit (Carambola)','杨桃五敛子杨桃汁','T','T',
+    '禁忌：含可溶性草酸鹽，可能造成急性腎損傷','Toxic: soluble calcium oxalate crystals risk kidney injury',
+    '楊桃富含草酸鹽與神經毒素，對貓狗（尤其腎功能較弱者）皆十分危險，請勿餵食。','Avoid entirely; soluble oxalates can bind calcium and damage kidneys.',
+    '嘔吐、腹瀉、大量流口水、虛弱、顫抖或急性腎衰竭。','Vomiting, diarrhea, drooling, weakness, tremors, acute kidney failure.',33],
+  ['lychee','fruit','荔枝','Lychee','荔枝玉荷包黑叶荔枝 lychee seed','C','T',
+    '狗忌果皮果核且高糖；貓請避免','Caution for dogs (remove skin/pit); avoid for cats',
+    '果皮與硬核易窒息阻塞，且未熟荔枝含可能誘發低血糖之物質，最多僅能給狗極小口熟果肉。','Peel and pit completely; unripe fruit poses hypoglycemia risk. Skip for cats.',
+    '嘔吐、腹瀉、腸道阻塞或嗜睡無力。','Vomiting, diarrhea, GI obstruction, lethargy.',34],
+  ['longan','fruit','龍眼 / 桂圓','Longan','龙眼桂圆桂圆干龙眼干','C','T',
+    '高糖且果核圓滑極易卡喉，桂圓乾更不建議','High sugar, slippery choking pit; avoid dried longan',
+    '桂圓乾糖分極濃縮且易混入紅棗酒等調味；鮮龍眼若要給狗務必去殼去核且僅微量。','Keep dried longan away. Fresh pits are severe choking hazards.',
+    '誤吞果核恐窒息或阻塞，高糖引起腹瀉。','Choking/obstruction from pits; diarrhea from high sugar.',35],
+  ['persimmon','fruit','柿子','Persimmon','柿子甜柿柿饼柿子籽','C','C',
+    '去皮去籽熟果肉極少量可，籽易致腸阻塞','Ripe seedless flesh tiny bit ok; seeds risk blockage',
+    '柿子籽與鞣酸易在胃內形成結石（胃柿石）或腸道發炎；柿餅糖分極高應避免。','Seeds can cause GI inflammation and obstructions. Avoid dried persimmon.',
+    '嘔吐、腹瀉、腹痛、腸阻塞。','Vomiting, diarrhea, abdominal pain, GI blockage.',36],
+  ['pomegranate','fruit','石榴','Pomegranate','石榴石榴籽红石榴','C','C',
+    '少量可能腸胃刺激，籽多易嘔吐不建議主動餵','Often upsets stomach; high seeds and tannins',
+    '雖非劇毒，但果酸與單寧常讓貓狗吃後嘔吐，且石榴汁極易弄髒並刺激胃部。','Not severely toxic but commonly triggers vomiting and GI upset.',
+    '嘔吐、腹痛、腹瀉。','Vomiting, stomach ache, diarrhea.',37],
+  ['fig','fruit','無花果','Fig','无花果无花果干 fig leaf sap','T','T',
+    '禁忌：含刺激性酵素與汁液，易致口腔發炎嘔吐','Toxic: sap and ficin irritate mouth, skin, and GI tract',
+    '新鮮無花果與枝葉汁液皆具刺激性，無花果乾又含極高糖分，建議貓狗都不要吃。','Fresh fruit and especially plant sap irritate pets; skip dried figs too.',
+    '流口水、口腔紅腫、搔抓嘴巴、嘔吐、腹瀉。','Drooling, oral irritation, pawing at mouth, vomiting, diarrhea.',38],
+  ['coconut','fruit','椰子肉','Coconut Flesh','椰子椰肉椰子片椰丝 coconut oil','C','C',
+    '無調味椰肉微量可，但中鏈脂肪高易軟便','Small unsweetened bits ok; fatty acids may upset stomach',
+    '絕對避免帶殼硬纖維與含糖椰子絲；過量容易引發腹瀉或胰臟負擔。','Skip tough husks and sweetened flakes; large amounts loosen stools.',
+    '軟便、腹瀉、腹脹或嘔吐。','Soft stool, diarrhea, bloating, vomiting.',39],
+  ['cranberry','fruit','蔓越莓（無糖）','Cranberry (Unsweetened)','蔓越莓小红莓蔓越莓干','S','S',
+    '無糖少量有益泌尿，避開高糖蔓越莓乾與醬','Safe unsweetened in tiny amounts; avoid sugary dried/sauce',
+    '市售蔓越莓乾常含大量糖或混合葡萄乾，挑選時務必確認無糖且不含葡萄乾與木糖醇。','Ensure zero added sugar, no mixed raisins, and no xylitol.',
+    '酸度高吃太多易嘔吐或腸胃不適。','Too many tart berries may cause mild stomach upset.',40],
+  ['raspberry','fruit','覆盆子','Raspberry','覆盆子树莓红树莓 raspberries','S','S',
+    '少量安心，但含極微量天然木糖醇不可過量','Safe in small servings; contains trace natural xylitol',
+    '偶爾幾顆無礙，但狗切勿大量食用（如整盒），以免累積微量天然木糖醇。','Limit dogs to a small handful due to trace natural xylitol.',
+    '過量可能引起腹瀉或潛在木糖醇相關不適。','Very large quantities may cause diarrhea or xylitol concern.',41],
+  ['blackberry','fruit','黑莓','Blackberry','黑莓黑桑葚 blackberries','S','S',
+    '低卡抗氧化安心果，每次幾顆即可','Safe low-calorie antioxidant snack in small numbers',
+    '洗淨生食即可，小型寵物建議對切避免噎到。','Wash well and offer a few berries at a time.',
+    '吃太多易軟便或暫時染深糞便顏色。','Excess berries may cause mild diarrhea or dark stools.',42],
+  ['passionfruit','fruit','百香果','Passion Fruit','百香果西番莲百香果籽','C','C',
+    '酸度高且籽極多，不建議主動餵食','Very tart and seedy; best avoided as a treat',
+    '成熟果肉通常無劇毒，但果皮、未熟果與大量籽含刺激物質且易致腸胃不適。','Unripe fruit and rind contain cyanogenic compounds; seeds upset stomachs.',
+    '嘔吐、腹瀉、流口水。','Vomiting, diarrhea, drooling.',43],
+  ['sugar-apple','fruit','釋迦（番荔枝）','Sugar Apple (Custard Apple)','释迦番荔枝凤梨释迦','C','C',
+    '極甜且籽多有毒，狗貓建議避免','Very sugary; seeds, skin, and stems are toxic',
+    '果皮與大量黑色硬籽含刺激性生物鹼，加上甜度極高，不建議給貓狗分食。','Seeds, rind, and stems contain irritating toxins; flesh is extremely sugary.',
+    '嘔吐、腹瀉、誤吞籽可能造成腸道阻塞。','Vomiting, diarrhea; swallowed seeds may block GI tract.',44],
+  ['durian','fruit','榴槤','Durian','榴莲金枕头猫山王','C','C',
+    '高脂高糖且氣味強烈，極微量亦易腸胃不適','Very high fat and sugar; commonly upsets digestion',
+    '果肉非劇毒但熱量密度極高，易引起腹瀉與胰臟炎風險；果殼尖刺與大核極危險。','Avoid rind and pit completely; fatty flesh risks GI upset and pancreatitis.',
+    '嘔吐、腹瀉、脹氣或胰臟炎。','Vomiting, diarrhea, bloating, pancreatitis risk.',45],
+  ['loquat','fruit','枇杷（去籽去皮）','Loquat (Seedless)','枇杷枇杷核枇杷叶','C','C',
+    '熟去籽果肉微量可，果核與葉含氰苷有毒','Ripe pitted flesh tiny bit ok; seeds and leaves toxic',
+    '務必去皮去核，切勿讓寵物咬到枇杷核或葉子。','Always remove seeds, stems, and skin before offering a tiny taste.',
+    '誤吞果核可能嘔吐、呼吸困難或阻塞。','Seeds risk cyanide toxicity or choking.',46],
+  ['mulberry','fruit','桑椹','Mulberry','桑葚桑椹红桑葚白桑葚','S','S',
+    '成熟果實少量安心，未熟青果勿食','Ripe berries safe in moderation; avoid unripe green fruit',
+    '成熟紫黑桑椹洗淨給幾顆即可；未熟果與樹液可能具輕微刺激與幻覺作用。','Skip unripe berries and plant sap, which can upset the stomach.',
+    '過量易腹瀉並可能把嘴周與毛髮染色。','Too many ripe berries loosen stool; juice stains fur.',47],
+  ['jackfruit','fruit','波羅蜜','Jackfruit','菠萝蜜大树菠萝','C','C',
+    '熟果肉微量可，黏液與硬籽務必避開','Small ripe piece ok; remove sticky sap and seeds',
+    '含糖高且纖維粗硬，果核生食有害且易卡喉。','Discard raw seeds and tough fibrous core; feed sparingly if at all.',
+    '脹氣、腹瀉、嘔吐或腸道阻塞。','Gas, diarrhea, vomiting, GI blockage.',48],
+  ['date','fruit','椰棗 / 紅棗','Dates & Jujube','椰枣红枣黑枣枣核 dried dates','C','C',
+    '糖分極高且棗核尖銳，去核也建議極少量','Extremely sugary; sharp pits are choking/GI hazards',
+    '紅棗核兩端尖銳極易刺傷腸胃道，務必去核；加工蜜棗含糖高切勿餵食。','Sharp jujube pits can puncture the GI tract. Limit sugar strictly.',
+    '誤吞棗核恐刺傷食道或腸阻塞；高糖致腹瀉。','Pits risk GI perforation/obstruction; excess sugar causes diarrhea.',49],
+  ['tomato-ripe','fruit','番茄（熟紅果肉）','Tomato (Ripe Red)','西红柿圣女果小番茄蕃茄','S','C',
+    '熟透紅果肉微量安心，避開鹽調味與番茄醬','Ripe red flesh safe sparingly; skip ketchup/sauces',
+    '僅限完全紅熟、無葉梗的果肉；市售番茄醬常含洋蔥大蒜與高鈉，絕對禁止。','Only ripe red fruit without stems/leaves. Avoid seasoned tomato sauces.',
+    '過量果酸可能引起輕微胃部不適。','Too much acidity may cause mild stomach upset.',50],
+  ['tomato-green','fruit','青番茄 / 番茄莖葉','Green Tomato & Leaves','青西红柿番茄叶番茄茎 solanine tomatine','T','T',
+    '禁忌：含茄鹼與番茄鹼，影響腸胃與神經','Toxic: solanine and tomatine in unripe fruit/stems',
+    '陽台種植小番茄時務必防範貓狗啃咬植株葉片、莖部或未熟青果。','Keep pets away from garden tomato plants, stems, leaves, and unripe green fruit.',
+    '流口水、食慾不振、嚴重嘔吐腹瀉、心跳異常、無力。','Drooling, severe GI upset, slow heart rate, weakness, dilated pupils.',51],
+  ['olive','fruit','橄欖（原味去核）','Olive (Plain, Pitted)','橄榄黑橄榄绿橄榄腌渍橄榄','C','C',
+    '原味無鹽去核極少量可，醃漬高鈉應避免','Plain pitted ok in tiny bit; brined olives too salty',
+    '披薩與沙拉中的醃漬橄欖通常高鹽並含大蒜香料，切勿分食。','Skip stuffed, seasoned, or brined olives containing garlic or excess salt.',
+    '誤食果核恐卡喉；醃漬品恐引起口渴與鈉離子過高。','Pits pose choking risk; brine causes salt overload.',52],
+
+  // ═══ VEGETABLES & FUNGI (44) ═══
+  ['onion','veg','洋蔥','Onion','洋葱紫洋葱白洋葱红洋葱炒洋葱洋葱粉 onion powder','E','E',
+    '劇毒：含硫化合物破壞紅血球，導致溶血性貧血','Extreme toxin: destroys RBCs causing hemolytic anemia',
+    '生吃、煮熟、油炸、洋蔥湯或洋蔥粉皆有毒！貓對蔥屬植物毒性比狗更敏感。','Raw, cooked, fried, or powdered—all forms are toxic. Cats are even more sensitive than dogs.',
+    '嘔吐、腹瀉、牙齦蒼白或發黃、心跳加速、呼吸急促、血尿（深褐尿）、虛弱昏倒。','Vomiting, pale/yellow gums, dark brown/red urine, rapid heart rate, weakness, collapse.',3],
+  ['garlic','veg','大蒜 / 蒜頭','Garlic','大蒜蒜头蒜泥蒜粉大蒜面包 garlic powder','E','E',
+    '劇毒：濃縮度為洋蔥數倍，少量即危及貓狗','Extreme toxin: 3–5× more potent than onion per weight',
+    '含硫化合物會導致氧化性溶血性貧血，大蒜麵包、蒜炒青菜、湯底與蒜粉一律禁食。','Garlic is more concentrated than onion. Never feed garlic bread, seasonings, or powders.',
+    '食慾不振、嘔吐、腹瀉、貧血、虛弱、深色尿、喘不過氣（可能延遲數天發作）。','GI upset, lethargy, pale gums, dark urine, panting (signs can be delayed days).',4],
+  ['scallion','veg','青蔥 / 蔥花','Scallion / Green Onion','青葱香葱大葱葱白葱花 spring onion','E','E',
+    '劇毒：蔥屬植物一律破壞紅血球，貓尤其高危','Extreme toxin: allium family causes hemolytic anemia',
+    '滷味、麵湯、蔥油餅、蔥抓餅、蛋餅的蔥花都務必完全避開，連湯汁都不行。','Avoid broths, pastries, dumplings, and dishes cooked with green onions.',
+    '流口水、嘔吐、腹瀉、虛弱、貧血、深褐色尿液。','Drooling, vomiting, diarrhea, weakness, pale gums, dark urine.',8],
+  ['chive','veg','韭菜 / 韭黃','Chive / Garlic Chive','韭菜韭黄韭菜花韭菜盒子','E','E',
+    '劇毒：與洋蔥大蒜同屬蔥科，嚴禁誤食','Extreme toxin: allium family; strict avoidance',
+    '台灣常見韭菜水餃、韭菜盒子與菜圃蛋等，務必收好不讓貓狗舔食或撿掉落地上的碎片。','Keep dumplings, savory pies, and stir-fries containing chives out of reach.',
+    '嘔吐、腹瀉、腹痛、心跳過快、貧血、虛弱。','Vomiting, diarrhea, abdominal pain, rapid pulse, hemolytic anemia.',19],
+  ['leek-shallot','veg','蒜苗 / 紅蔥頭 / 珠蔥','Leek & Shallot','蒜苗红葱头油葱酥大蒜叶','E','E',
+    '劇毒：油蔥酥與肉燥滷汁也含高濃度蔥屬毒性','Extreme toxin: fried shallots/braised sauces included',
+    '台灣家常肉燥、乾麵與炒菜常用的油蔥酥毒性極濃縮，絕不可拌進毛孩食物。','Even fried shallot oil and braised meat sauces carry dangerous allium toxicity.',
+    '噁心、嘔吐、嗜睡、牙齦發白、深色尿。','Nausea, vomiting, lethargy, pale gums, dark urine.',53],
+  ['carrot','veg','紅蘿蔔','Carrot','胡萝卜红萝卜萝卜条生萝卜','S','S',
+    '低熱量營養蔬菜，煮熟或切丁更助消化','Safe crunchy low-cal snack; cook lightly for cats',
+    '生吃可幫助狗啃咬但需切條防整段噎到；貓與腸胃弱犬建議蒸煮切碎，勿加鹽油。','Serve bite-size raw sticks for dogs or soft steamed cubes for easy digestion.',
+    '一次吃太多可能因粗纖維排出橘色未消化便便或軟便。','Excess may pass undigested orange bits or soften stool.',14],
+  ['sweet-potato','veg','地瓜 / 番薯','Sweet Potato','红薯地瓜番薯烤地瓜甘薯芋番薯 yam','S','S',
+    '蒸熟去皮安心健康，富含膳食纖維與維生素 A','Safe plain cooked; rich in fiber and beta-carotene',
+    '務必煮熟並去皮，不可加奶油、糖或鹽；含澱粉熱量較高，勿完全替代主食。','Serve plain, fully cooked, peeled sweet potato. Skip butter, sugar, or seasonings.',
+    '生吃難消化易腹痛；過量可能軟便、脹氣或增重。','Raw sweet potato upsets stomachs; excess causes gas or weight gain.',15],
+  ['pumpkin','veg','南瓜','Pumpkin (Plain Cooked)','南瓜金瓜南瓜泥 canned pumpkin','S','S',
+    '腸胃友善首選，蒸熟原味無調味貓狗皆宜','Safe plain cooked or 100% pure canned pumpkin',
+    '可協助軟便與排便順暢；購買罐頭南瓜泥務必確認無糖、無肉豆蔻與派料香料！','Use plain steamed pumpkin or pure canned pumpkin—never spiced pumpkin pie filling.',
+    '吃太多反而可能因高纖引起軟便。','Too much fiber can cause loose stools.',54],
+  ['broccoli','veg','青花菜 / 西蘭花','Broccoli','西兰花花椰菜绿花菜 broccoli florets','S','S',
+    '蒸熟切小朵少量安心，高纖抗氧化','Safe steamed in small amounts (<10% of daily diet)',
+    '花球含少量異硫氰酸酯，勿大量生食；梗部較硬易卡喉，建議煮軟切碎。','Steam plain and chop finely; large raw quantities contain irritating isothiocyanates.',
+    '吃太多容易嚴重脹氣、放屁、嘔吐或腹瀉。','Excess causes gas, GI irritation, or diarrhea.',55],
+  ['cauliflower','veg','白花椰菜','Cauliflower','白花菜花椰菜椰菜花','S','S',
+    '無調味蒸熟微量安心，生吃易脹氣','Safe plain cooked in small bites',
+    '煮熟切碎少量混入主食即可，勿用奶油或蒜香烘烤。','Offer small steamed plain pieces without oil, salt, or garlic.',
+    '過量易產氣、軟便。','Too much can cause gas and loose stool.',56],
+  ['cabbage','veg','高麗菜 / 包心菜','Cabbage','卷心菜包菜高丽菜紫甘蓝','S','S',
+    '煮熟少量安心，含抗氧化物與維生素 K','Safe cooked in small amounts',
+    '切碎燙熟再餵食；生吃或吃太多可能造成甲狀腺負擔或脹氣，甲狀腺疾病犬慎食。','Cook lightly and serve sparingly; large raw amounts can affect thyroid function.',
+    '過量可能引起腹脹、放屁或軟便。','Excess leads to gas and soft stool.',57],
+  ['bok-choy','veg','青江菜 / 小白菜','Bok Choy','上海青小白菜青江菜奶白菜','S','S',
+    '原味汆燙切碎少量安心，鈣與維生素豐富','Safe plain boiled and finely chopped',
+    '先洗淨煮熟去硬梗，僅取少量當副食配菜；勿加鹽蒜拌炒。','Wash well, boil plain, and chop finely; skip stir-fry oil and garlic.',
+    '生食或過量可能脹氣與輕微腹瀉。','Raw or large amounts may cause gas or mild GI upset.',58],
+  ['cucumber','veg','小黃瓜 / 大黃瓜','Cucumber','黄瓜青瓜大黄瓜小黄瓜','S','S',
+    '超高水分極低卡，減重毛孩零食好選擇','Safe crisp, low-calorie hydrating snack',
+    '洗淨去皮（防農藥與蠟）切薄片或小丁；大黃瓜務必去籽煮熟。','Wash/peel and slice thinly to prevent choking. Cook winter/large melons plain.',
+    '切太大塊可能噎到；吃多易軟便。','Large chunks pose choking risks; excess loosens stool.',59],
+  ['zucchini','veg','櫛瓜','Zucchini','西葫芦节瓜夏南瓜','S','S',
+    '原味蒸煮或切片生食少量皆安心低卡','Safe plain raw or cooked low-calorie veggie',
+    '挑嫩櫛瓜切小丁，煮熟更易貓狗吸收；切忌煎油加蒜鹽。','Serve plain steamed or thin slices with zero oil, salt, or seasoning.',
+    '極少數苦味櫛瓜含葫蘆素會中毒，試吃若異常苦澀切勿餵食。','Discard unusually bitter zucchini (toxic cucurbitacins).',60],
+  ['celery','veg','西洋芹 / 芹菜','Celery','芹菜西芹芹菜梗','S','C',
+    '狗啃切段助清口氣，切碎避免纖維纏噎','Safe chopped for dogs; minimal appeal for cats',
+    '務必橫向切短丁並去除粗硬纖維絲；芹菜略有利尿效果，腎病或泌尿問題遵醫囑。','Chop crosswise into small bits so long strings do not cause choking.',
+    '整根長纖維可能噎到或引起嘔吐；過量排尿增多。','Long strings risk choking; excess increases urination.',61],
+  ['green-beans','veg','四季豆 / 敏豆','Green Beans','四季豆豆角长豆角敏豆','S','S',
+    '煮熟無調味安心低卡，是常見減重配菜','Safe plain steamed or boiled; great weight-loss filler',
+    '建議徹底煮熟再餵以消除植物凝集素，避開罐頭高鹽豆角。','Cook plain thoroughly to neutralize lectins; avoid salty canned varieties.',
+    '生吃大量可能引起嘔吐或腹瀉。','Large raw amounts may trigger GI upset.',62],
+  ['peas','veg','豌豆 / 甜豆','Peas','青豆豌豆甜豆豆仁','S','S',
+    '原味熟豌豆少量安心，腎病寵物需避開普林','Safe plain fresh/frozen cooked peas sparingly',
+    '挑掉罐頭鹽水豆，只用原味冷凍或新鮮豌豆蒸熟；勿作為長期過量主蛋白來源。','Use plain cooked fresh/frozen peas; skip salted canned peas.',
+    '大量攝取可能脹氣；腎臟疾病患者請先問獸醫。','Excess causes gas; consult a vet for pets with kidney issues.',63],
+  ['corn-kernel','veg','玉米粒（去芯熟食）','Corn Kernels (Off Cob)','玉米玉米粒甜玉米水煮玉米','S','S',
+    '純煮熟玉米粒少量安心，切忌含奶油鹽巴','Safe plain cooked off the cob in small amounts',
+    '必須把玉米粒完整削下，絕對不要讓寵物啃整根玉米芯！','Always cut kernels off the cob. Skip butter, salt, and seasoning.',
+    '過量易因難消化原顆排出或軟便。','Excess passes undigested or causes soft stool.',64],
+  ['corn-cob','veg','玉米芯 / 玉米梗','Corn Cob','玉米芯玉米棒玉米梗','E','T',
+    '極危險：極易卡死腸道引發穿孔與致命阻塞','Extreme hazard: severe intestinal obstruction & perforation',
+    '烤肉與火鍋後最常見急診元兇！玉米芯無法被胃酸分解，一旦整塊吞下通常需開刀取出。','One of the most common emergency surgery causes; cobs never digest in stomach acid.',
+    '反覆嘔吐、食慾不振、腹痛弓背、精神萎靡、排便減少或無便。','Repeated vomiting, loss of appetite, abdominal pain, lethargy, absent stool.',65],
+  ['potato-cooked','veg','馬鈴薯（熟去皮原味）','Potato (Plain Cooked)','土豆马铃薯马铃薯泥熟土豆','S','C',
+    '完全煮熟去皮少量可，避開薯條奶油調味','Plain fully cooked peeled potato ok sparingly',
+    '僅限完全煮熟、無發芽、無綠皮、無油鹽的熟馬鈴薯；碳水高，只偶爾少量。','Must be peeled, non-green, and fully cooked plain. High starch—tiny amounts only.',
+    '過量易發胖或升高血糖。','Excess adds calories and spikes blood sugar.',66],
+  ['potato-raw','veg','生馬鈴薯 / 綠皮發芽','Raw or Green Potato','生土豆发芽土豆绿皮马铃薯 solanine','T','T',
+    '禁忌：含龍葵鹼（茄鹼），恐神經與腸胃中毒','Toxic: solanine causes severe GI and neuro signs',
+    '廚房削下的馬鈴薯皮、綠皮或發芽塊莖務必立刻丟入加蓋垃圾桶。','Discard raw peels, sprouts, and green skins securely away from pets.',
+    '嘔吐、腹瀉、嗜睡、混亂、心跳減慢或無力。','Vomiting, diarrhea, lethargy, confusion, slowed heart rate.',67],
+  ['spinach','veg','菠菜','Spinach','菠菜菠菜叶','C','C',
+    '高草酸鹽，偶爾燙熟極微量可，腎病避免','High oxalates; tiny blanched bits only, skip if renal issues',
+    '必須汆燙去除部分草酸再切碎少量給；泌尿結石與腎臟病貓狗請完全避開。','Blanch to lower oxalates; avoid for pets prone to calcium oxalate stones or kidney disease.',
+    '長期過量可能干擾鈣吸收並傷腎。','Chronic excess burdens kidneys and impairs calcium absorption.',68],
+  ['kale','veg','羽衣甘藍','Kale','羽衣甘蓝羽衣甘篮','C','C',
+    '微量煮熟可，高草酸與異硫氰酸酯不宜多食','Tiny cooked amounts only; oxalates & thyroid compounds',
+    '與菠菜類似，切勿天天大量給，尿結石與甲狀腺疾病毛孩應避免。','Avoid frequent/large servings, especially with kidney or thyroid conditions.',
+    '吃多易脹氣、胃痛或增加結石風險。','Excess may cause gas, GI irritation, or bladder stones.',69],
+  ['lettuce','veg','美生菜 / 蘿蔓生菜','Lettuce & Romaine','生菜美生菜罗马生菜油麦菜','S','S',
+    '水分高熱量低，洗淨無沙拉醬安心少量吃','Safe plain washed leaves in small pieces',
+    '不含沙拉醬、起司或培根；生菜絲易切碎防整葉粘喉。','Serve plain crisp leaves without dressings, croutons, or bacon.',
+    '過量易引起軟便或腹瀉。','Too much fiber/water may loosen stools.',70],
+  ['mushroom-cooked','veg','市售菇類（煮熟原味）','Store Mushrooms (Cooked)','香菇杏鲍菇金针菇鸿喜菇蘑菇 white button shiitake','S','C',
+    '市售食用菇煮熟無調味少量可；金針菇需切碎','Plain cooked culinary mushrooms safe in tiny amounts',
+    '僅限人類超市購買的常見可食菇類並煮熟（無蔥蒜油鹽）；金針菇長條易噎要切碎。','Only plain, cooked grocery mushrooms (no butter/garlic). Chop enoki finely.',
+    '生食或大量菇類恐消化不良、嘔吐或拉肚子。','Raw or large portions may upset digestion.',71],
+  ['mushroom-wild','veg','野生蘑菇 / 未知菇類','Wild Mushrooms','野蘑菇毒蘑菇草坪蘑菇 toadstool','E','E',
+    '劇毒風險：無法靠外觀分辨，誤食視同急診','Extreme risk: wild fungi can cause fatal organ failure',
+    '散步草地與公園切勿讓寵物咬食任何野生菇，即使看起來像超市品種也要立即拍照送醫。','Assume all wild mushrooms are toxic. Take a photo/sample safely and rush to the vet.',
+    '流口水、劇烈嘔吐腹瀉、黃疸、顫抖、抽搐、昏迷。','Drooling, violent vomiting/diarrhea, jaundice, tremors, seizures, coma.',72],
+  ['bell-pepper','veg','甜椒 / 青椒（去籽）','Bell Pepper','彩椒甜椒青椒红椒黄椒','S','C',
+    '紅黃甜椒去籽安心，維生素豐富但需限量','Safe plain seeded flesh (red is sweetest); mild treat',
+    '去除籽與內白膜，切丁原味生食或略蒸；不含辣椒素，切勿與辣味椒類混淆。','Remove seeds/core and chop plain; do not confuse with spicy chili peppers.',
+    '過量可能引發輕微腸胃不適或軟便。','Excess can cause mild stomach upset.',73],
+  ['chili-pepper','veg','辣椒 / 朝天椒','Chili Pepper','辣椒朝天椒小米椒尖椒 jalapeño habanero','T','T',
+    '禁忌：辣椒素劇烈刺激口腔與消化道黏膜','Toxic/irritating: capsaicin burns mouth and GI tract',
+    '任何辣味料理、麻辣鍋、韓式辣醬與辣椒粉皆絕對禁止給貓狗接觸。','Keep spicy peppers, hot sauces, and chili oils strictly away.',
+    '大量流口水、抓嘴、嘔吐、腹瀉、腹痛與脫水。','Drooling, pawing at mouth, vomiting, diarrhea, stomach pain.',74],
+  ['eggplant','veg','茄子','Eggplant (Cooked)','茄子圆茄长茄','C','C',
+    '去蒂煮熟極微量可，對龍葵鹼敏感寵物避免','Tiny plain cooked bite ok; nightshade sensitivity varies',
+    '生茄子與葉莖含茄鹼較高不可生吃；貓狗易過敏或腎結石（含草酸），通常沒必要餵。','Never feed raw or green stems/leaves. Contains oxalates and mild solanine.',
+    '嘔吐、腹瀉、皮膚發癢或口腔刺痛。','Vomiting, diarrhea, itching, or GI discomfort.',75],
+  ['asparagus','veg','蘆筍','Asparagus','芦笋绿芦笋白芦笋','S','C',
+    '煮軟切段少量可，生吃過硬易卡喉且難消化','Safe plain cooked and chopped; raw stalks too tough',
+    '折去粗硬老梗，蒸軟切短段；另須注意庭院觀賞用「文竹/蘆筍蕨」是有毒植物！','Trim woody ends and steam plain. Note: ornamental asparagus fern plant is toxic.',
+    '吃多易脹氣、排氣或使尿液氣味改變。','Excess causes gas and smelly urine.',76],
+  ['beet','veg','甜菜根','Beetroot','甜菜根红菜头','S','C',
+    '原味煮熟微量安心，會讓尿便短暫偏紅','Safe plain cooked sparingly; may tint urine/stool red',
+    '只用新鮮蒸煮甜菜根，避開醃漬罐頭高鈉品種；含草酸，泌尿結石寵物避免。','Use plain boiled beets, not pickled. High oxalates warrant small portions.',
+    '過量易引起腸胃不適或暫時性紅尿/紅便。','Excess causes GI upset or harmless pink/red tinting.',77],
+  ['daikon','veg','白蘿蔔','Daikon / White Radish','白萝卜菜头白萝卜泥','S','C',
+    '煮軟無調味少量安心，生吃偏辛辣易脹氣','Safe plain cooked in moderation; raw is peppery',
+    '燉煮原味切小塊即可，忌用關東煮高鹽高湯或薑蔥滷汁。','Boil plain without oden broth, salt, or scallions.',
+    '生吃或過量可能脹氣、腹瀉或胃刺激。','Raw or excess radish can trigger gas or GI irritation.',78],
+  ['lotus-root','veg','蓮藕','Lotus Root','莲藕藕片莲藕粉','S','C',
+    '原味煮熟切丁少量可，忌涼拌糖醋與蓮藕粉甜湯','Safe plain cooked small cubes; skip pickled/sweetened',
+    '生蓮藕太硬難消化且可能帶寄生蟲，務必徹底煮熟無調味。','Cook thoroughly without sugar, chili, or vinegar marinade.',
+    '過量澱粉與纖維易脹氣或軟便。','Excess starch/fiber may cause gas or loose stool.',79],
+  ['edamame','veg','毛豆（去莢原味）','Edamame (Shelled, Plain)','毛豆毛豆仁枝豆','S','C',
+    '去豆莢蒸熟無鹽少量安心，豆莢不可食','Safe plain cooked shelled beans; discard tough pods',
+    '市售胡椒鹽毛豆太鹹又含蒜椒絕對禁止！務必自己水煮無鹽並剝出豆仁。','Remove pods and skip salted/garlic bar-style seasoning completely.',
+    '豆莢會造成腸道不適或窒息；過量易脹氣。','Pods risk GI upset/choking; excess beans cause gas.',80],
+  ['bean-sprouts','veg','豆芽菜 / 黃豆芽','Bean Sprouts','豆芽绿豆芽黄豆芽银芽','S','C',
+    '徹底燙熟少量可，生豆芽恐含沙門氏菌','Safe plain thoroughly cooked; avoid raw sprouts',
+    '生豆芽極易滋生細菌，必須沸水徹底燙熟無油鹽再少量混食。','Always cook thoroughly to kill bacteria like Salmonella or E. coli.',
+    '生吃易引起嘔吐、腹瀉或食物中毒。','Raw sprouts risk bacterial GI infection.',81],
+  ['bamboo-shoot','veg','竹筍','Bamboo Shoots','竹笋绿竹笋桂竹笋笋干','C','C',
+    '徹底煮熟無鹽極微量可，生竹筍含氰苷毒素','Only tiny plain well-cooked bites; raw is toxic',
+    '生竹筍含氰苷化合物，筍乾與罐頭又高鹽；纖維極粗通常不建議給毛孩吃。','Raw shoots contain cyanogenic glycosides; dried/canned are overly salty.',
+    '嘔吐、腹瀉、消化不良或胃痛。','Vomiting, diarrhea, indigestion, stomach pain.',82],
+  ['taro','veg','芋頭（完全煮熟）','Taro (Fully Cooked)','芋头槟榔芋芋泥芋圆','C','C',
+    '生芋頭有毒刺激口腔，全熟原味僅能極微量','Raw taro is toxic; tiny plain fully cooked bit only',
+    '生芋頭與芋皮含草酸鈣針晶，極度刺激口腔皮膚；市售芋泥芋圓含高糖奶脂請避免。','Raw taro contains calcium oxalate crystals. Skip sugary taro desserts/balls.',
+    '誤舔生芋頭會劇烈流口水、口腔紅腫與嘔吐。','Raw taro triggers intense drooling, mouth pain, and vomiting.',83],
+  ['okra','veg','秋葵','Okra','秋葵黄秋葵羊角豆','S','C',
+    '汆燙去蒂頭少量安心，黏液對腸胃尚溫和','Safe plain steamed in small slices',
+    '煮熟切小片即可，忌沾和風醬油與芥末；含少量草酸仍建議適量。','Boil plain and slice thinly; skip soy sauce or wasabi dips.',
+    '吃太多可能引起軟便或脹氣。','Too much fiber may trigger gas or soft stool.',84],
+  ['bitter-melon','veg','苦瓜','Bitter Melon','苦瓜凉瓜苦瓜咸蛋','C','C',
+    '苦味強且籽有害，貓狗幾乎不愛且易不適','Avoid seeds/excess; very bitter and may upset GI',
+    '熟瓜肉微量雖非劇毒，但可能影響血糖且籽具刺激性，尤其避免苦瓜鹹蛋料理。','Skip seeds and salted dishes; may mildly lower blood sugar in large amounts.',
+    '嘔吐、腹瀉或食慾不佳。','Vomiting, diarrhea, or mild hypoglycemia if heavily eaten.',85],
+  ['winter-melon','veg','冬瓜 / 絲瓜','Winter Melon & Loofah','冬瓜丝瓜菜瓜澎湖丝瓜','S','S',
+    '去皮去籽煮熟原味安心，清淡高水分低卡','Safe plain cooked without skin or seeds',
+    '務必煮熟無鹽，避開薑絲蛤蜊高湯與蝦米調味。','Boil plain and discard tough skins/seeds; skip salted soup bases.',
+    '吃太多水分高易排軟便。','Large amounts may cause loose stool.',86],
+  ['ginger','veg','生薑 / 老薑','Ginger','生姜老姜嫩姜姜片姜茶','C','C',
+    '少量通常無劇毒但辛辣刺激，無須主動餵食','Not severely toxic in trace bits, but spicy/GI irritant',
+    '獸醫指示外無須給薑；薑母鴨含酒與麻油對貓狗屬高風險。','Skip unless prescribed; ginger soups with alcohol/oil are unsafe.',
+    '流口水、胃灼熱、嘔吐、腹瀉。','Drooling, heartburn, vomiting, diarrhea.',87],
+  ['cilantro','veg','香菜 / 芫荽','Cilantro / Coriander','香菜芫荽胡荽','S','S',
+    '無毒少量可作微量香料，但勿誤認蔥蒜','Safe non-toxic herb in tiny snips',
+    '切碎極微量無害，切勿連同夜市大腸麵線、花生粉或蒜泥一起給！','Tiny fresh snips are non-toxic, unlike onion/garlic garnishes.',
+    '吃太多可能引起輕微腸胃不適。','Large amounts may cause mild stomach upset.',88],
+  ['basil','veg','九層塔 / 羅勒','Basil','九层塔罗勒甜罗勒','S','S',
+    '新鮮葉片無毒安心，勿與鹹酥雞或三杯雞同食','Safe non-toxic herb (fresh leaves only)',
+    '植物本身安全，但台灣料理常將九層塔與高油高鹽蒜頭油炸，務必分開。','Plain fresh leaves are safe; never feed fried restaurant basil.',
+    '誤食大量料理配料可能嘔吐或胰臟負擔。','Fried/seasoned versions risk GI upset and pancreatitis.',89],
+  ['rhubarb','veg','大黃（莖葉）','Rhubarb','大黄大黄叶大黄根','E','E',
+    '劇毒：含高濃度可溶性草酸鹽，恐致腎衰竭','Extreme toxin: soluble oxalates cause acute kidney failure',
+    '常見於歐美派點或中藥材，葉片毒性最高，貓狗一律嚴禁碰觸。','Leaves especially cause dangerous calcium drop and kidney damage.',
+    '大量流口水、顫抖、嘔吐、血尿、虛弱、抽搐。','Drooling, tremors, vomiting, bloody urine, weakness, seizures.',90],
+  ['water-spinach','veg','空心菜 / 地瓜葉','Water Spinach / Sweet Potato Leaf','空心菜蕹菜地瓜叶番薯叶','S','S',
+    '原味汆燙剪碎少量可，避免整根硬梗卡喉','Safe plain blanched and finely chopped',
+    '務必清燙無鹽無蒜，地瓜葉與空心菜長梗建議剪短以利貓狗吞嚥消化。','Blanch plain without garlic/oil and chop stems finely.',
+    '生吃或纖維過粗易嘔吐拉稀。','Raw tough stems may cause gagging or diarrhea.',91],
+
+  // ═══ MEAT, EGGS, SEAFOOD & SOY (38) ═══
+  ['chicken-cooked','protein','雞肉（水煮原味）','Plain Cooked Chicken','鸡胸肉鸡腿肉水煮鸡肉鸡丝','S','S',
+    '最安全的日常蛋白質之一，去骨去皮無調味','Ideal lean protein: boneless, skinless, unseasoned',
+    '蒸煮或水煮至全熟，去皮去骨且不加鹽胡椒與蒜粉；可作腸胃恢復期溫和飲食。','Boil or steam fully with zero salt, oil, garlic, or bones. Great bland diet.',
+    '生雞肉有細菌風險；雞骨頭極易碎裂刺傷腸道。','Raw carries pathogens; cooked bones splinter dangerously.',10],
+  ['turkey-cooked','protein','火雞肉（原味去皮骨）','Plain Cooked Turkey','火鸡肉火鸡胸肉','S','S',
+    '低脂安心好蛋白，忌食調味烤火雞皮與肉汁','Safe lean protein without skin, bones, or gravy',
+    '節慶火雞常抹奶油、洋蔥粉、大蒜與香草，只取純白水煮內層肉。','Use unseasoned lean breast only; avoid garlic/onion-rubbed skin and fatty drippings.',
+    '高脂雞皮或調味肉汁易誘發急性胰臟炎。','Fatty skin and seasoned gravy risk pancreatitis.',92],
+  ['beef-cooked','protein','牛肉（全熟瘦肉）','Plain Cooked Lean Beef','牛肉牛腱牛排牛肉干','S','S',
+    '全熟無調味瘦牛肉安心，忌肥油與洋蔥醬汁','Safe fully cooked lean beef without seasonings',
+    '選瘦肉徹底煎熟或水煮，不加鹽、黑胡椒、紅酒或黑胡椒醬。','Choose lean cuts cooked thoroughly with zero spices, garlic, or butter.',
+    '高脂肥牛肉易引發嘔吐腹瀉與胰臟炎。','Fatty cuts risk GI upset and pancreatitis.',93],
+  ['pork-cooked','protein','豬肉（全熟瘦肉）','Plain Cooked Lean Pork','猪肉猪里肌瘦肉白切肉','S','C',
+    '徹底煮熟原味瘦肉安心，忌生食肥肉與培根','Fully cooked plain lean pork ok; skip fat & processed',
+    '務必煮至全熟殺死寄生蟲，避免五花肉、豬腳與任何醃製香腸火腿。','Cook completely plain to kill parasites; skip fatty belly and cured pork.',
+    '油膩或未全熟恐引發胰臟炎、寄生蟲或腹瀉。','High fat triggers pancreatitis; raw pork risks parasites.',94],
+  ['lamb-duck','protein','羊肉 / 鴨肉（原味熟肉）','Cooked Lamb & Duck','羊肉鸭肉烤鸭鸭皮','S','S',
+    '全熟原味少量安心，但鴨皮脂肪極高應去除','Safe plain cooked lean cuts; remove fatty skin',
+    '去骨去肥皮後蒸煮，切忌餵食烤鴨皮、薑母鴨、羊肉爐等重調味料理。','Trim skin/fat and discard bones. Avoid roast duck skin and herbal hotpot broths.',
+    '油膩外皮易誘發腹瀉或胰臟炎。','Rich fatty skin triggers vomiting, diarrhea, or pancreatitis.',95],
+  ['cooked-bones','protein','煮熟骨頭（雞豬魚牛）','Cooked Bones','鸡骨头猪骨头排骨鱼刺牛骨头熟骨头','E','E',
+    '極危險：熟骨脆裂如針，恐刺穿食道與腸胃','Extreme hazard: splintering can puncture GI tract',
+    '煮熟的雞骨、排骨與魚骨千萬別給！碎片銳利極易造成窒息、出血或致命腹膜炎。','Cooked bones become brittle and shatter into sharp shards causing perforations.',
+    '哽噎咳嗽、流血口水、嘔吐、腹痛、血便、排便困難。','Choking, bloody drool, vomiting, abdominal pain, bloody stool, obstruction.',5],
+  ['raw-meat','protein','生肉（未滅菌）','Raw Meat (Unverified)','生肉生鸡肉生牛肉生食餐','C','C',
+    '沙門氏菌、大腸桿菌與寄生蟲風險，須謹慎','Pathogen & parasite risk unless commercially sterilized',
+    '居家生肉不建議直接餵，尤其幼年、高齡、免疫弱寵物及有幼兒/孕婦家庭；可改採低溫滅菌熟食。','Risk of Salmonella, E. coli, Listeria, and parasites for both pets and household.',
+    '發燒、劇烈腹瀉、嘔吐、脫水、敗血症風險。','Fever, severe diarrhea, vomiting, dehydration, systemic infection.',96],
+  ['raw-bones','protein','生骨頭（大型/肉骨）','Raw Meaty Bones','生骨头大骨生鸡脖','C','C',
+    '細菌、牙齒斷裂與卡喉阻塞風險，不建議自行餵','Risk of tooth fractures, choking, and bacterial contamination',
+    '承重大骨（如牛膝骨）極硬易咬裂臼齒；小型碎骨則易整塊吞嚥卡住食道。','Weight-bearing bones fracture teeth; small bones choke or obstruct.',
+    '斷牙流血、卡喉嘔吐、腹痛便祕、細菌感染。','Broken teeth, choking, vomiting, GI blockage, bacterial infection.',97],
+  ['processed-meat','protein','培根 / 火腿 / 香腸 / 熱狗','Bacon, Ham & Sausage','培根火腿香肠热狗腊肉肉松火腿肠','T','T',
+    '禁忌：超高鈉高脂與亞硝酸鹽，易致胰臟炎','Toxic/unsafe: extreme sodium, fat, nitrites & spices',
+    '早餐蛋餅裡的培根火腿、台式香腸及夜市熱狗常含大蒜粉與極高鹽分，切忌分食。','Often packed with salt, fat, preservatives, and garlic/onion powder.',
+    '劇渴、嘔吐、油膩腹瀉、腹痛（急性胰臟炎）、高血鈉抽搐。','Extreme thirst, vomiting, pancreatitis, salt toxicity tremors.',98],
+  ['liver','protein','雞肝 / 豬肝 / 牛肝','Liver (Cooked)','鸡肝猪肝牛肝内脏','C','C',
+    '高營養僅宜極少量偶爾給，過量維生素 A 中毒','Nutrient-dense tiny treat only; excess Vitamin A is toxic',
+    '占每週總熱量勿超過 5%；務必煮熟原味，長期當主食會引起骨骼病變。','Feed sparingly (<5% of weekly diet). Overfeeding causes Vitamin A toxicity.',
+    '長期過量恐骨質增生、僵硬、食慾下降、體重減輕。','Chronic excess causes skeletal deformities, stiffness, and lethargy.',99],
+  ['salmon-cooked','protein','鮭魚（全熟無刺）','Salmon (Fully Cooked)','三文鱼鲑鱼熟鲑鱼','S','S',
+    '去刺全熟富含 Omega-3，護毛好食材','Safe fully cooked & deboned; rich in Omega-3s',
+    '絕對不可生食未冷凍滅菌的鮭魚（恐帶「鮭魚中毒症」寄生蟲），必須全熟挑盡細刺。','Never feed raw salmon (fluke/parasite poisoning risk in dogs). Always cook and debone.',
+    '生鮭魚誤食可能出現發燒、淋巴腫大、劇烈嘔吐腹瀉。','Raw salmon risks fatal salmon poisoning disease (fever, vomiting, diarrhea).',100],
+  ['tuna-water','protein','鮪魚罐頭（水煮無鹽）','Tuna (Plain Water-Packed)','金枪鱼鲔鱼罐头水煮鲔鱼','C','C',
+    '偶爾微量當獎勵可，絕不可長期當貓狗主食','Occasional tiny treat only; never a daily staple',
+    '人類鮪魚罐頭含鹽、缺牛磺酸與維生素 E，且汞含量偏高；務必挑選無鹽水煮款。','Avoid oil/brine-packed cans. Mercury and nutrient imbalance harm pets if fed often.',
+    '長期大量恐汞蓄積、黃脂症（缺維生素 E）、鈉負荷高。','Long-term excess risks mercury toxicity, steatitis, or nutrient deficiencies.',101],
+  ['shrimp','protein','蝦仁（煮熟去殼）','Shrimp (Cooked, Peeled)','虾虾仁白虾草虾虾壳','S','S',
+    '去殼去頭尾去腸泥且全熟，少量安心低脂','Safe fully cooked, peeled, deveined, unseasoned',
+    '蝦殼與尖銳蝦頭極易割傷或阻塞腸胃，生蝦恐帶寄生蟲，務必徹底煮熟且不加鹽蒜。','Remove shell, head, and tail completely. Never feed raw or garlic-butter shrimp.',
+    '誤吞蝦殼會卡喉嘔吐；海鮮過敏可能皮膚癢拉肚子。','Shells choke/injure GI; rare shellfish allergies cause itching or vomiting.',102],
+  ['crab-shellfish','protein','蟹肉 / 蛤蜊 / 牡蠣','Crab, Clams & Oysters','螃蟹蛤蜊牡蛎干贝生蚝海鲜壳','C','C',
+    '全熟無殼極少量可，生食恐含細菌與重金屬','Tiny cooked meat only; no shells, raw, or seasonings',
+    '貝類與甲殼類易累積毒素並引起過敏，生食還含分解維生素 B1 的硫胺酶，勿當常食。','Shells are sharp hazards; raw shellfish has bacteria and thiaminase. Keep portions tiny.',
+    '嘔吐、腹瀉、皮膚發紅發癢或誤吞硬殼刮傷。','GI upset, allergic itching, or GI injury from shells.',103],
+  ['squid-octopus','protein','魷魚 / 透抽 / 章魚','Squid & Octopus','鱿鱼章鱼透抽小卷花枝','C','C',
+    '全熟無調味極微量可，生食難消化且易過敏','Plain cooked tiny bit only; chewy choking hazard',
+    '夜市烤魷魚、鹽酥花枝高油高鹽不可食；韌性強未切碎易整個噎住。','Cut tiny if offering plain cooked pieces. Never feed fried or seasoned street squid.',
+    '消化不良、嘔吐、軟便或整塊吞嚥哽噎。','Indigestion, vomiting, choking risk.',104],
+  ['sardine-mackerel','protein','沙丁魚 / 鯖魚（熟無刺）','Sardine & Mackerel (Plain)','沙丁鱼鲭鱼秋刀鱼','S','S',
+    '無鹽水煮全熟去刺佳，富含 Omega-3 且低汞','Great Omega-3 source if plain, cooked, and low-salt',
+    '避開茄汁、油漬或鹽烤版本，小魚骨若為軟罐頭仍要檢視避免尖刺。','Skip tomato sauce, brine, or salted grilled fish; inspect bones carefully.',
+    '過量油脂可能引發軟便或體重增加。','Fatty fish in excess may trigger loose stools.',105],
+  ['cod-whitefish','protein','鱈魚 / 鯛魚（熟無刺）','Cod & Tilapia (Cooked)','鳕鱼鲷鱼鲈鱼多利鱼白肉鱼','S','S',
+    '去刺清蒸無調味最溫和低脂，適合腸胃敏感','Safe lean protein when fully cooked and deboned',
+    '切碎反覆用手檢查細刺，忌吃油炸魚排、豆瓣魚或破布子蒸魚。','Hand-check for tiny bones. Never serve fried fillets or sauced dishes.',
+    '誤吞魚刺恐刺傷咽喉或食道引起嘔吐出血。','Fish bones risk throat/GI puncture.',106],
+  ['katsuobushi','protein','柴魚片 / 小魚乾','Bonito Flakes & Dried Fish','柴鱼片小鱼干丁香鱼干','C','C',
+    '人類用版本鈉與磷偏高，僅可極少搓碎點綴','Human-grade often high sodium/phosphorus; tiny pinch only',
+    '腎臟病與泌尿結石貓狗應選用寵物專用減鹽款，並避免配章魚燒美乃滋或味噌湯。','Check for low-sodium pet versions if feeding pets with renal or urinary risks.',
+    '長期高鈉高磷加重腎臟與泌尿結晶負擔。','Excess sodium/phosphorus burdens kidneys and urinary tract.',107],
+  ['egg-cooked','protein','雞蛋（全熟無調味）','Cooked Egg (Plain)','鸡蛋水煮蛋荷包蛋炒蛋','S','S',
+    '全熟水煮蛋超棒優質蛋白，不加油鹽即可','Safe nutritious protein when fully cooked plain',
+    '切記別加鹽、奶油、胡椒或蔥花；小型寵物每次給 1/4–1/2 顆即足夠。','Hard-boiled or plain scrambled with zero butter, salt, milk, or onions.',
+    '過量熱量偏高，少數寵物對蛋類過敏。','High calories in excess; occasional food allergy possible.',108],
+  ['egg-raw','protein','生蛋白 / 生蛋','Raw Egg & Raw White','生鸡蛋生蛋白温泉蛋溏心蛋','C','C',
+    '沙門氏菌風險；生蛋白含抗生物素蛋白阻吸收','Salmonella risk; raw whites contain avidin (biotin blocker)',
+    '偶爾舔到一點生蛋通常無急症，但不建議刻意餵食生蛋白，煮熟最安全。','Cooking eliminates pathogen risk and deactivates avidin.',
+    '嘔吐、腹瀉；長期大量恐皮膚毛髮乾燥脫落（缺生物素）。','GI upset; chronic heavy raw-white feeding causes biotin deficiency.',109],
+  ['tofu','protein','板豆腐 / 嫩豆腐（原味）','Plain Tofu','豆腐板豆腐嫩豆腐凉拌豆腐','S','C',
+    '無調味原味少量可，忌臭豆腐、凍豆腐浸滷汁','Plain unseasoned tofu ok sparingly; avoid sauces/stinky tofu',
+    '大豆蛋白對部分寵物易產氣或過敏；臭豆腐、皮蛋豆腐、麻婆豆腐絕對禁止。','Skip fried, pickled, stinky tofu, or soy-sauce/garlic toppings.',
+    '過量易脹氣、腹瀉或皮膚搔癢過敏。','Excess causes gas, soft stool, or soy allergy flares.',110],
+  ['soy-milk','protein','無糖豆漿','Unsweetened Soy Milk','豆浆无糖豆浆有糖豆浆','C','C',
+    '原味無糖極微量可，含糖或加料豆漿不建議','Tiny plain unsweetened taste ok; avoid sweetened',
+    '高蛋白植物奶非必要飲品，喝太多容易產氣拉肚子，絕不能取代清水。','Not harmful in tiny unsweetened sips, but plain water is always best.',
+    '脹氣、軟便或嘔吐。','Gas, bloating, loose stools.',111],
+  ['natto','protein','納豆（無醬包）','Plain Natto','纳豆发酵黄豆','C','C',
+    '完全不加醬油與芥末醬包可極微量嘗試','Tiny plain taste without sauce/mustard packets',
+    '務必丟棄附贈醬油與芥末包；納豆菌與高蛋白可能令腸胃不適或脹氣。','Discard soy sauce and mustard packets completely.',
+    '腸胃脹氣、軟便。','Gas or loose stools.',112],
+  ['pork-floss','protein','肉鬆 / 肉乾（人用）','Pork Floss & Human Jerky','肉松肉干牛肉干猪肉脯','T','T',
+    '禁忌：高糖高鈉高油，常含醬油與五香蔥蒜','Unsafe: excessive salt, sugar, oil, and hidden alliums',
+    '台灣早餐與稀飯必備的肉鬆含大量醬油、糖與防腐劑，毛孩請改用純肉寵物肉乾。','Choose plain single-ingredient pet jerky instead of seasoned human floss.',
+    '極度口渴、嘔吐、腹瀉、腎臟負擔及潛在蔥蒜中毒。','Thirst, GI upset, renal strain, possible allium exposure.',113],
+  ['fried-chicken','protein','鹹酥雞 / 炸雞排','Fried Chicken & Nuggets','咸酥鸡炸鸡排盐酥鸡鸡米花','T','T',
+    '禁忌：重油高鹽蒜粉胡椒，極易誘發胰臟炎','Unsafe: deep-fried grease, salt, garlic & pepper',
+    '外皮蒜粉與五香胡椒含蔥蒜毒性，高油脂則是犬貓急性胰臟炎常見頭號兇手。','Breaded street fried chicken combines toxic garlic powder with pancreatitis-level grease.',
+    '劇烈嘔吐、腹瀉、弓背腹痛、發燒（急性胰臟炎）。','Severe vomiting, diarrhea, hunched abdominal pain (pancreatitis).',114],
+  ['luwei','protein','滷味 / 滷蛋 / 滷汁','Taiwanese Braised Food (Luwei)','卤味卤蛋卤汁五香卤豆干','T','T',
+    '禁忌：重鹹、醬油、蔥蒜、八角與中藥香料','Unsafe: heavy sodium, soy sauce, garlic, scallions & spices',
+    '即使只挑一塊水煮感青菜或豆干，吸附的滷汁依然富含高鈉與蔥蒜成分，勿分食。','Even plain-looking tofu or veggies absorb dangerous sodium and allium broth.',
+    '嘔吐、腹瀉、劇渴、貧血風險或鈉離子過高。','Vomiting, diarrhea, excessive thirst, anemia/salt risks.',115],
+  ['broth-seasoned','protein','高湯 / 雞精 / 肉湯（市售）','Seasoned Broth & Bouillon','高汤鸡精肉汤火锅汤拉面汤','T','T',
+    '禁忌：高鈉且多含洋蔥粉、大蒜與蔥薑基底','Toxic risk: high sodium and hidden onion/garlic powder',
+    '火鍋湯、拉麵湯與泡麵湯包絕不能拌飯餵毛孩！想補水請自己用純肉水煮無鹽肉湯。','Ramen, hotpot, and store broths almost always contain onion/garlic. Make salt-free homemade broth.',
+    '嘔吐、貧血（若含蔥蒜）、劇渴或鹽中毒。','GI upset, allium anemia, extreme thirst, salt toxicity.',116],
+  ['fish-bones','protein','魚刺 / 魚骨頭','Fish Bones','鱼刺鱼骨鱼头鱼刺卡喉','E','E',
+    '極危險：細刺極易橫刺口腔、食道與胃壁','Extreme hazard: sharp pins pierce throat and GI tract',
+    '貓雖愛吃魚但絕不代表會挑刺！給魚肉前必須用指腹反覆摸過確認零殘留細刺。','Check every flake carefully by hand—cats do NOT reliably avoid sharp bones.',
+    '不停咳嗽乾嘔、流口水抓嘴、吞嚥困難、吐血或黑便。','Gagging, pawing at mouth, drooling, trouble swallowing, bloody vomit.',117],
+  ['crab-stick','protein','蟹肉棒 / 火鍋料 / 貢丸','Surimi & Meatballs','蟹肉棒鱼板贡丸鱼丸火锅料','T','T',
+    '禁忌：高澱粉高鈉含味精與隱藏蔥蒜調味','Unsafe: processed starch, sodium, MSG & hidden alliums',
+    '火鍋餃類與丸子油脂與鹽分極高，部分包餡貢丸與甜不辣更含蒜泥或蔥花。','Avoid hotpot fish cakes, imitation crab, and seasoned meatballs.',
+    '嘔吐、腹瀉、劇渴或胰臟負擔。','Vomiting, diarrhea, thirst, GI distress.',118],
+  ['duck-blood','protein','鴨血 / 豬血糕','Duck Blood & Pig Blood Cake','鸭血猪血糕米血糕麻辣鸭血','T','T',
+    '禁忌：麻辣鴨血與花生粉香菜米血高鹽高辣','Unsafe: spiced, salty, greasy & coated in sauces',
+    '台灣常見滷鴨血多含辣油與花椒八角；豬血糕則沾滿醬油膏與花生粉且具噎喉風險。','Street pig blood cake and spicy duck blood carry choking, salt, and spice dangers.',
+    '嘔吐、腹瀉、哽噎、腹痛。','Vomiting, diarrhea, choking, stomach pain.',119],
+  ['dried-shrimp','protein','蝦米 / 干貝乾','Dried Shrimp & Scallop','虾米开阳干贝干贝丝','T','T',
+    '高鈉高磷加工海味，腎病與泌尿毛孩大忌','Very high sodium/phosphorus; risky for kidneys/bladder',
+    '廚房調味用蝦米與干貝乾鹽分極濃縮，請妥善密封避免貓狗偷吃。','Store securely; high sodium burdens heart, kidneys, and bladder.',
+    '劇渴、嘔吐、排尿異常。','Excessive thirst, vomiting, urinary issues.',120],
+  ['chicken-heart','protein','雞心 / 雞胗（原味熟）','Cooked Chicken Hearts & Gizzards','鸡心鸡胗鸡内脏','S','S',
+    '原味水煮安心，富含牛磺酸（對貓極佳）','Safe plain cooked; naturally rich in taurine for cats',
+    '切去多餘脂肪與結締組織並徹底水煮不加鹽，偶爾作高適口性點心。','Trim fat, boil thoroughly with no salt or garlic, serve in small bites.',
+    '內臟類吃太多容易排便偏黑偏軟。','Excess organ meat may cause dark, soft stools.',121],
+  ['mussels-plain','protein','綠唇貽貝（無調味熟）','Cooked Green-Lipped Mussel','绿唇贻贝贻贝青口贝','S','S',
+    '去殼原味熟食有益關節，忌蒜香奶油焗烤','Safe plain cooked & shelled; great for joints',
+    '不含鹽、白酒與蒜泥，是常見關節營養補充來源。','Never serve restaurant mussels in wine, cream, or garlic butter.',
+    '生食或帶殼具細菌與刺傷風險。','Raw or shelled carries pathogen/injury risks.',122],
+  ['fish-skin','protein','魚皮（原味少量）','Plain Fish Skin','鱼皮三文鱼皮炸鱼皮','C','C',
+    '無鹽原味微量可，但脂肪高且忌炸魚皮','Tiny plain cooked piece ok; high fat, avoid fried skin',
+    '脆炸鹹蛋魚皮等高油高鹽點心絕對禁止；水煮魚皮少量即可。','Skip crispy salted-egg or fried fish skins completely.',
+    '過量易引起油膩腹瀉或胰臟炎。','Excess fat causes diarrhea or pancreatitis.',123],
+  ['bone-marrow','protein','骨髓 / 大骨油','Bone Marrow','骨髓牛骨髓猪大骨汤','C','C',
+    '極高油脂易引起油性腹瀉與胰臟炎，慎食','Extremely fatty; high risk of pancreatitis and diarrhea',
+    '若餵食骨髓湯請先冷藏撈除上方凝固的整層油脂，並確認未加洋蔥與鹽。','Skim off all solid fat after chilling; verify zero onion, garlic, or salt.',
+    '嘔吐、油膩惡臭腹瀉、劇烈腹痛。','Vomiting, greasy diarrhea, acute abdominal pain.',124],
+  ['clam-broth','protein','蛤蜊湯 / 海鮮湯','Clam or Seafood Soup','蛤蜊汤姜丝蛤蜊海鲜汤','T','T',
+    '市售與家用常含薑絲、米酒、高鹽，不建議','Contains alcohol, salt, ginger, and seasonings—avoid',
+    '即使未加鹽，市售湯底常加入味精與米酒提鮮，容易引起腸胃與神經負擔。','Restaurant soups frequently contain rice wine, MSG, and excess sodium.',
+    '嘔吐、腹瀉、嗜睡或劇渴。','Vomiting, diarrhea, lethargy, thirst.',125],
+  ['soy-beans','protein','熟黃豆 / 黑豆（原味）','Plain Cooked Soybeans','黄豆黑豆毛豆黄豆泥','C','C',
+    '原味煮軟極微量可，整顆難消化易脹氣','Tiny plain well-cooked bites ok; tough to digest whole',
+    '豆類寡糖容易讓貓狗嚴重脹氣，有豆類過敏史的毛孩請避免。','High oligosaccharides cause gas; skip if allergic to soy.',
+    '腹脹、頻繁排氣、軟便。','Bloating, flatulence, soft stool.',126],
+  ['peanuts-boiled','protein','水煮花生（無鹽）','Plain Boiled Peanuts','水煮花生花生仁花生米','C','C',
+    '無調味去殼極微量可，脂肪高忌滷味八角','Tiny plain unsalted/shelled ok; high fat, no shells/spices',
+    '台灣滷花生、麻辣花生或蒜味花生一律禁止；花生殼極易造成阻塞與窒息。','Discard shells completely; avoid spiced, salted, or garlic peanuts.',
+    '嘔吐、腹瀉、過量恐誘發胰臟炎。','Vomiting, diarrhea, pancreatitis if overfed.',127],
+
+  // ═══ GRAINS, NOODLES & NUTS (34) ═══
+  ['white-rice','grain','白飯 / 白粥（原味）','Plain White Rice','白米饭白粥稀饭白饭团','S','C',
+    '腸胃炎恢復期溫和主食，原味無油鹽少量安心','Safe bland carb for upset stomachs; tiny bit for cats',
+    '搭配水煮雞胸肉是犬隻軟便時的經典溫和餐，糖尿病寵物則需控管份量。','Serve plain steamed with no oil, salt, or soy sauce. Limit for diabetic pets.',
+    '過量易增重或令血糖快速上升。','Excess adds empty calories and spikes blood sugar.',128],
+  ['brown-rice','grain','糙米 / 紫米','Brown or Black Rice','糙米紫米五谷米糙米饭','S','C',
+    '煮透原味少量安心，但腸胃炎期不如白飯好消化','Safe cooked plain; harder to digest during GI upset',
+    '貓狗腸胃較短，五穀米與紫米務必煮至非常軟爛再微量拌食。','Cook very soft; avoid sweetened purple rice desserts.',
+    '吃多易引起脹氣或排出未消化米粒。','Large amounts may cause gas or undigested grains in stool.',129],
+  ['oatmeal','grain','燕麥片（純原味熟）','Plain Cooked Oatmeal','燕麦燕麦片麦片粥','S','C',
+    '純燕麥水煮安心，切忌即溶含糖或葡萄乾款','Safe plain cooked in water; check zero sugar/raisins/xylitol',
+    '務必用清水而非牛奶煮熟，避免巧克力、葡萄乾與木糖醇口味的即溶燕麥包。','Cook in water (not milk). Strictly check packets for raisins or xylitol.',
+    '未煮熟或加奶易引發腹瀉脹氣。','Raw oats or milk-cooked versions upset digestion.',130],
+  ['quinoa','grain','藜麥（煮熟洗淨）','Cooked Quinoa','藜麦红藜麦白藜麦','S','C',
+    '徹底洗淨煮熟少量安心，常見於天然寵糧','Safe well-rinsed and cooked plain sparingly',
+    '烹煮前須多次搓洗去除表層皂苷（帶苦味並刺激腸胃），切忌加鹽。','Rinse thoroughly before boiling to remove bitter saponin coating.',
+    '未洗淨可能引發嘔吐、腹瀉或腸胃刺激。','Unrinsed quinoa can irritate the GI tract.',131],
+  ['plain-pasta','grain','白麵條 / 義大利麵（原味）','Plain Cooked Pasta / Noodles','面条意面意大利面乌龙面阳春面','S','C',
+    '無醬無鹽熟麵極少量無害，但無額外營養價值','Safe plain cooked noodles sparingly; skip sauces',
+    '絕對避開青醬（含大蒜堅果）、紅醬（洋蔥大蒜）、白醬（高脂奶）與肉燥。','Never feed marinara, pesto, cream sauce, or braised meat sauce.',
+    '高碳水過量易胖或軟便。','Empty calories risk weight gain.',132],
+  ['white-bread','grain','白吐司 / 原味白麵包','Plain White Bread','白吐司面包方包原味面包','S','C',
+    '極少量原味無毒，忌葡萄乾、蒜香、蔥麵包','Non-toxic plain tiny piece; skip raisin/garlic/onion bread',
+    '檢查是否塗奶油或果醬，尤其避開木糖醇塗醬與蔥花肉鬆麵包。','Verify zero raisins, garlic, onion, chocolate chips, or xylitol spreads.',
+    '吃太多易發胖或軟便；整片吞可能噎到。','Overeating causes weight gain; big dry pieces can choke.',133],
+  ['raw-yeast-dough','grain','生麵團（含酵母）','Raw Yeast Dough','生面团发酵面团生面包面团','E','E',
+    '極危險：胃內持續發酵膨脹且產生致命酒精','Extreme hazard: expands in stomach & produces ethanol',
+    '烘焙時務必收好發酵中生麵團！不僅會引發急性胃擴張扭轉，發酵產生的乙醇更會導致酒精中毒。','Warm stomach accelerates rising (bloat/GDV) and ferments sugars into toxic alcohol.',
+    '腹部劇烈膨脹變硬、乾嘔、步態不穩、低體溫、呼吸困難、昏迷。','Distended hard abdomen, retching, stumbling, hypothermia, collapse.',134],
+  ['popcorn','grain','爆米花（純氣炸無調味）','Plain Air-Popped Popcorn','爆米花奶油爆米花焦糖爆米花','S','C',
+    '純無油無鹽全爆開極少量可，忌奶油焦糖','Plain fully popped kernels ok sparingly; skip butter/salt',
+    '戲院奶油、起司或焦糖爆米花熱量與鹽分超標；未爆開硬玉米粒極易卡喉崩牙。','Discard unpopped kernels; skip salted, buttery, caramel, or cheese varieties.',
+    '未爆硬粒可能卡牙或嗆到；奶油口味致胰臟炎。','Hard kernels break teeth/choke; buttered triggers GI upset.',135],
+  ['sweet-potato-ball','grain','地瓜球 / 炸湯圓','Fried Sweet Potato Balls','地瓜球QQ蛋炸汤圆','T','T',
+    '油炸高糖且外皮Ｑ彈極易整顆噎塞喉嚨','Unsafe: deep-fried, sugary, and severe choking hazard',
+    '台灣夜市人氣地瓜球對貓狗既油膩又具窒息風險，想分享請改給蒸熟原味地瓜。','Give plain steamed sweet potato instead of chewy fried street balls.',
+    '哽噎、嘔吐、油膩腹瀉。','Choking, vomiting, oily diarrhea.',136],
+  ['mantou','grain','白饅頭（原味）','Plain Steamed Bun (Mantou)','馒头白馒头包子','S','C',
+    '極少量無調味無礙，避開黑糖桂圓或肉包餡','Tiny plain white bun ok; skip flavored/stuffed buns',
+    '肉包、菜包、蔥花捲常含洋蔥、蒜、高鹽甚至薑末，一律禁止。','Avoid stuffed bao, scallion rolls, and sweet raisin/brown-sugar buns.',
+    '整口乾吞易卡喉噎到，多吃易肥胖。','Dry clumps risk choking; high carb causes weight gain.',137],
+  ['dumpling','grain','水餃 / 鍋貼 / 小籠包','Dumplings & Potstickers','水饺锅贴煎饺小笼包馄饨','E','E',
+    '極危險：內餡普遍含高量韭菜、青蔥、大蒜或薑','Toxic risk: fillings usually pack chives, scallions & garlic',
+    '台灣水餃與鍋貼無論高麗菜或韭菜口味，幾乎都含青蔥、薑末或蒜，務必完全避免！','Even cabbage dumplings typically include scallions, garlic, or chives in the meat.',
+    '嘔吐、腹瀉、貧血風險、急性胰臟炎。','GI upset, hemolytic anemia from alliums, greasy pancreatitis.',138],
+  ['instant-noodles','grain','泡麵 / 科學麵 / 王子麵','Instant Noodles','泡面方便面科学面王子面','T','T',
+    '禁忌：高油炸麵體、超高鈉與蔥蒜調味包','Unsafe: deep-fried, extreme sodium & onion/garlic packets',
+    '連乾捏的科學麵碎屑都含極高味精、鹽分與洋蔥大蒜粉，請勿掉到地上讓寵物舔食。','Even dry snack noodles are loaded with salt, MSG, and allium powder.',
+    '劇渴、嘔吐、腹瀉、高血鈉或蔥蒜中毒。','Thirst, vomiting, diarrhea, salt/allium toxicity.',139],
+  ['fried-rice','grain','炒飯 / 滷肉飯 / 便當','Fried Rice & Braised Pork Rice','炒饭蛋炒饭卤肉饭肉燥饭便当','T','T',
+    '禁忌：重油高鹽，幾乎必含油蔥酥、青蔥或蒜','Unsafe: oily, salty, rich in scallions/fried shallots/garlic',
+    '吃剩的便當白飯若已沾到滷汁或配菜油蔥，也不可以倒進狗碗！','Never dump leftover bento rice soaked in braised meat sauce or scallion oil.',
+    '嘔吐、腹瀉、貧血風險、胰臟炎。','Vomiting, diarrhea, allium anemia, pancreatitis.',140],
+  ['mochi-ricecake','grain','麻糬 / 年糕 / 飯糰','Mochi & Sticky Rice Cake','麻糬年糕汤圆糯米饭团','T','T',
+    '高度危險：極度黏口難消化，易造成窒息阻塞','Dangerous: extreme choking hazard & very hard to digest',
+    '年節時年糕與麻糬極易緊黏在寵物口腔上顎或咽喉導致窒息，糯米也極易引發消化不良。','Sticky glutinous rice easily blocks airways and resists digestion.',
+    '哽噎窒息、流口水、乾嘔、腹脹腹痛。','Choking, drooling, retching, bloating.',141],
+  ['peanut-butter','grain','花生醬（純無糖無木糖醇）','Peanut Butter (Xylitol-Free!)','花生酱无糖花生酱木糖醇花生酱','C','C',
+    '務必確認成分無木糖醇！無糖無鹽微量可','Check label strictly: XYLITOL is lethal to dogs!',
+    '許多減糖／高蛋白花生醬含致命「木糖醇（Xylitol / Birch sugar）」，狗吃一小匙即可能低血糖致死；僅選 100% 純花生款。','Always read ingredients! Xylitol/birch sugar causes fatal hypoglycemia/liver failure in dogs.',
+    '含木糖醇會迅速虛弱顫抖、嘔吐、抽搐、昏迷；純花生醬過量致胰臟炎。','Xylitol: rapid collapse, tremors, seizures, coma. Plain excess: pancreatitis.',142],
+  ['macadamia','grain','夏威夷果 / 澳洲堅果','Macadamia Nuts','夏威夷果澳洲坚果火山豆','E','C',
+    '對狗劇毒！僅幾顆即可致後腳無力與高燒顫抖','Toxic to dogs! Weakness, tremors & hyperthermia within 12h',
+    '狗誤食夏威夷果巧克力餅乾更是雙重致命危機！貓目前毒理資料較少但同樣應嚴禁。','Dogs develop severe neuro signs quickly (even worse in chocolate cookies). Avoid for cats too.',
+    '嘔吐、後腿無力癱軟、步伐不穩、發燒、肌肉顫抖、嗜睡。','Vomiting, hind-limb weakness, ataxia, fever, tremors, lethargy.',143],
+  ['black-walnut','grain','黑胡桃 / 發霉堅果','Black Walnuts & Moldy Nuts','黑胡桃发霉坚果核桃发霉','E','E',
+    '劇毒：含黴菌毒素與核桃素，恐引發嚴重抽搐','Extreme toxin: tremorgenic mycotoxins cause seizures',
+    '一般掉落地面發霉的核桃、花生與麵包皆可能產生震顫性黴菌毒素，對貓狗皆致命。','Moldy nuts and black walnuts carry juglone and tremorgenic mycotoxins.',
+    '嘔吐、顫抖、步態不穩、全身抽搐、高體溫。','Vomiting, muscle tremors, ataxia, severe seizures.',144],
+  ['walnut','grain','核桃（一般食用）','English Walnut','核桃胡桃核桃仁','C','C',
+    '脂肪極高且易發霉，顆粒大易阻塞不建議','High fat, mold risk, and GI obstruction hazard',
+    '一般市售烘焙核桃雖不像黑胡桃劇毒，但高脂極易引發胰臟炎與胃腸不適。','Even fresh English walnuts risk GI upset, pancreatitis, and mold contamination.',
+    '嘔吐、腹瀉、腹痛、嗜睡。','Vomiting, diarrhea, abdominal pain.',145],
+  ['almond','grain','杏仁 / 扁桃仁','Almonds','杏仁扁桃仁巴旦木杏仁果','C','C',
+    '狗貓難以消化且易噎喉阻塞，通常不建議','Poorly digested, choking/obstruction risk, high fat',
+    '若為調味鹽焗、芥末或巧克力杏仁果風險更高；苦杏仁則含氰化物嚴禁！','Never feed salted, cocoa-dusted, or bitter almonds (cyanide risk).',
+    '嘔吐、腹瀉、脹氣、整顆卡喉或胰臟負擔。','Vomiting, diarrhea, gas, choking/obstruction.',146],
+  ['cashew','grain','腰果（無鹽烘焙）','Cashews (Plain Roasted)','腰果生腰果蜜汁腰果','C','C',
+    '狗可極偶爾 1–2 顆無鹽熟腰果，但脂肪極高','1–2 plain roasted nuts ok rarely for dogs; very fatty',
+    '生腰果具刺激毒性切勿餵食；蜜汁、鹽酥或辣味腰果一律禁止，胰臟炎體質避免。','Never raw cashews (irritant urushiol) or salted/flavored. Skip for pancreatitis-prone pets.',
+    '嘔吐、腹瀉、皮膚過敏或體重上升。','GI upset, allergy flares, weight gain.',147],
+  ['pistachio','grain','開心果','Pistachios','开心果盐焗开心果','T','T',
+    '避免：極易發霉產黃麴毒素、殼尖銳且高脂高鈉','Avoid: shell blockage, high fat/salt & aflatoxin mold risk',
+    '堅果殼一旦吞入極易劃傷腸道造成阻塞，過年桌上的鹽焗開心果請收妥。','Sharp shells block/cut the GI tract; salt and mold add severe risk.',
+    '嘔吐、腹瀉、黃疸（黴菌）、胰臟炎或阻塞。','Vomiting, diarrhea, obstruction, liver injury if moldy.',148],
+  ['hazelnut-pecan','grain','榛果 / 胡桃（山核桃）','Hazelnuts & Pecans','榛子榛果山核桃碧根果','C','C',
+    '高脂且常沾巧克力（如金莎/榛果醬），建議避免','High fat/mold risk; often paired with chocolate/xylitol',
+    '榛果醬與金莎巧克力絕不可碰！純原味胡桃亦含黴菌與高脂胰臟炎風險。','Skip hazelnut spreads (cocoa/palm oil/sugar) and mold-prone pecans.',
+    '嘔吐、腹瀉、顫抖（若發霉或含可可）。','Vomiting, diarrhea, tremors if moldy or chocolate-coated.',149],
+  ['chestnut','grain','糖炒栗子 / 水煮栗子','Chestnuts (Plain Cooked)','栗子糖炒栗子板栗','C','C',
+    '純煮熟去殼微量可，糖炒焦糖油高糖請避開','Tiny plain cooked/peeled ok; skip sugary roasted ones',
+    '務必將硬殼與澀皮徹底剝除；過多澱粉容易脹氣便祕或血糖上升。','Remove shells/skins fully. Note: ornamental horse chestnuts (buckeyes) are TOXIC.',
+    '脹氣、嘔吐、軟便或誤吞外殼噎到。','Gas, GI upset, choking on shells.',150],
+  ['pine-nut','grain','松子','Pine Nuts','松子松仁松子仁','C','C',
+    '磷與脂肪皆極高，不建議給貓狗食用','Very high fat and phosphorus; best avoided',
+    '青醬義大利麵裡的松子更混合了大量大蒜與起司，務必完全避開。','Never feed pine nuts from pesto (packed with toxic garlic).',
+    '腸胃不適、軟便、胰臟炎風險。','GI upset, diarrhea, pancreatitis.',151],
+  ['sesame','grain','芝麻（原味熟）','Sesame Seeds (Plain)','黑芝麻白芝麻芝麻糊芝麻酱','S','C',
+    '原味熟芝麻極微量無毒，忌高糖芝麻湯圓與醬','Tiny plain seeds safe; avoid sugary pastes/desserts',
+    '芝麻糊、芝麻包、麻醬麵皆高油高糖或含蒜，僅能極少量撒在原味鮮食上。','Skip sweetened tahini/sesame paste desserts or garlic noodle sauces.',
+    '大量油脂可能造成軟便或腸胃不適。','Excess oil/seeds may cause loose stools.',152],
+  ['chia-flax','grain','奇亞籽 / 亞麻籽','Chia & Flaxseeds','奇亚籽亚麻籽亚麻仁粉','S','C',
+    '先泡水發脹再微量拌食可，乾吃恐吸水脹喉','Safe soaked in tiny amounts; never feed large dry spoons',
+    '奇亞籽吸水力極強，直接乾吃可能膨脹卡住食道；亞麻籽需磨碎並熟化以利消化。','Soak chia seeds well first so they do not swell in the throat.',
+    '過量易脹氣、腹瀉或食道阻塞。','Dry excess risks swelling/choking or diarrhea.',153],
+  ['pumpkin-seed','grain','南瓜子（無鹽去殼）','Pumpkin Seeds (Plain)','南瓜子生南瓜籽白瓜子','S','C',
+    '無鹽原味去殼少量安心，忌五香焦糖瓜子','Safe plain unsalted/hulled sparingly; skip spiced',
+    '研磨少量可作偶爾點心；務必去殼並避免過年調味瓜子與開心果混淆。','Use plain shelled seeds only; skip salted, spiced, or candied versions.',
+    '脂肪高，吃太多易腹瀉或肥胖。','Too many cause diarrhea or extra weight.',154],
+  ['sunflower-seed','grain','葵花籽（無鹽去殼）','Sunflower Seeds (Plain)','瓜子葵花籽葵花子','S','C',
+    '無鹽去殼極少量可，硬殼會刺傷腸胃嚴禁','Plain hulled & unsalted sparingly; shells are dangerous',
+    '過年常見鹹味、醬油或五香帶殼瓜子絕不能讓寵物咬食。','Always remove shells; skip all flavored/salted snack seeds.',
+    '誤吞碎殼恐劃傷腸胃道；過量脂肪導致軟便。','Shells irritate/block GI; high fat loosens stool.',155],
+  ['wheat-bread-whole','grain','全麥麵包（無堅果果乾）','Whole Wheat Bread (Plain)','全麦面包杂粮面包吐司','S','C',
+    '無糖無堅果葡萄乾少量可，高纖助便但不必多','Plain small bite ok; check zero raisins/nuts/xylitol',
+    '雜糧麵包常藏葡萄乾、核桃、奇亞籽或木糖醇，購買時請仔細核對配方。','Always inspect seed/grain loaves for hidden raisins, macadamias, or xylitol.',
+    '吃太多易發胖或脹氣。','Excess adds calories or gas.',156],
+  ['buckwheat','grain','蕎麥 / 蕎麥麵（原味）','Cooked Buckwheat','荞麦荞麦面sobabuckwheat','S','C',
+    '原味煮熟無沾醬少量可，忌柴魚醬油芥末蔥花','Plain cooked ok sparingly; skip dipping sauce/wasabi',
+    '涼麵沾醬含高鈉、蔥花與芥末，完全不能給毛孩舔食。','Serve noodles strictly plain with zero dipping sauce or scallions.',
+    '少數寵物可能對穀類過敏出現皮膚搔癢。','Rare grain sensitivity may cause itching.',157],
+  ['corn-tortilla','grain','玉米餅 / 玉米脆片（原味）','Corn Tortilla / Chips','玉米饼墨西哥玉米片多力多滋','C','C',
+    '原味無鹽極微量無礙；起司/洋蔥味多力多滋禁止','Plain chip tiny crumb ok; flavored chips unsafe',
+    '市售起司、酸奶洋蔥與墨西哥辣味玉米片皆含蔥蒜粉與極高鹽分。','Never feed nacho, sour-cream-onion, or spicy chips.',
+    '嘔吐、腹瀉、劇渴、蔥蒜中毒風險。','Vomiting, diarrhea, thirst, possible allium powder.',158],
+  ['crackers','grain','蘇打餅乾 / 鹹餅乾','Crackers & Pretzels','苏打饼干咸饼干葱油饼干','C','C',
+    '無蔥無鹽極小碎屑尚可，香蔥/起司口味禁食','Plain unsalted crumb ok; avoid salted/scallion crackers',
+    '台灣常見「青蔥蘇打餅」含蔥花與高鹽，絕對不能餵食毛孩！','Check carefully—scallion soda crackers contain toxic green onion.',
+    '高鈉引起口渴，蔥味恐致溶血風險。','Excess salt triggers thirst; scallion crackers risk anemia.',159],
+  ['sweet-corn-canned','grain','玉米罐頭（含糖鹽水）','Canned Sweet Corn','玉米罐头绿巨人罐头玉米','C','C',
+    '含鹽與糖水較多，建議徹底沖洗或改用鮮煮玉米','Drain and rinse well; fresh plain boiled is better',
+    '確認標籤無木糖醇或其他調味添加物後僅給極少數粒。','Always rinse brine away and serve sparingly.',
+    '高鹽易增腎臟與口渴負擔。','Brine adds unnecessary sodium.',160],
+  ['cereal-sweet','grain','含糖早餐麥片 / 巧克力球','Sweetened Breakfast Cereal','早餐麦片可可脆片蜂蜜麦片','T','T',
+    '禁忌：含可可、葡萄乾、堅果或高糖與代糖','Unsafe: often has cocoa, raisins, sugar, or xylitol',
+    '小朋友早餐桌掉落的可可麥片與葡萄乾燕麥片務必立即掃起。','Avoid sugary, cocoa, raisin, or artificially sweetened cereals.',
+    '視成分恐引起嘔吐、腹瀉、木糖醇低血糖或可可中毒。','GI upset, cocoa/raisin toxicity, or xylitol hypoglycemia.',161],
+
+  // ═══ DAIRY & BREAKFAST (14) ═══
+  ['cow-milk','dairy','牛奶 / 鮮奶','Cow Milk','牛奶鲜奶全脂牛奶脱脂牛奶奶粉','C','C',
+    '多數成犬成貓乳糖不耐，易拉肚子建議避免','Most adult pets are lactose intolerant; avoid as drink',
+    '絕不是卡通裡貓咪該喝的日常飲品！若想補水請給清水，或選購專用無乳糖寵物奶。','Adult cats and dogs lack enough lactase. Offer fresh water or pet-formulated milk.',
+    '腹瀉、脹氣、腹痛、嘔吐、軟便。','Diarrhea, gas, stomach cramps, vomiting.',162],
+  ['goat-milk','dairy','羊奶（無糖無調味）','Plain Goat Milk','羊奶宠物羊奶','C','C',
+    '乳糖略低於牛奶，仍需視個體耐受度微量試喝','Slightly lower lactose than cow milk; still use cautiously',
+    '市售調味羊奶片常含糖與香料，寵物專用羊奶粉也須依體重控量以免拉肚子。','Skip sweetened human goat-milk tablets; introduce tiny sips gradually.',
+    '不耐受者仍會腹瀉或嘔吐。','Sensitive pets may still get diarrhea or vomiting.',163],
+  ['greek-yogurt','dairy','原味無糖優格','Plain Unsweetened Yogurt','酸奶无糖酸奶希腊优格优酪乳','C','C',
+    '乳糖較低可極少量舔食，嚴防木糖醇低脂款','Low-lactose plain tiny spoon ok; check ZERO xylitol!',
+    '許多「無糖／低卡／希臘式優格」添加木糖醇（Xylitol），對狗劇毒！購買前務必逐字確認成分表。','Always verify label has ZERO xylitol, birch sugar, chocolate, or raisins.',
+    '含木糖醇會迅速低血糖抽搐；乳糖敏感者腹瀉。','Xylitol causes fatal hypoglycemia; lactose causes loose stools.',164],
+  ['cheese-plain','dairy','切達起司 / 莫札瑞拉起司','Cheddar / Mozzarella Cheese','芝士起司马苏里拉奶酪干酪','C','C',
+    '原味低脂少量可作藏藥幫手，高脂高鈉勿多','Small plain low-fat cube ok as pill pocket; rich & salty',
+    '避開含蔥蒜香草起司、煙燻起司與藍紋起司（含真菌毒素）；胰臟炎寵物避免。','Never feed garlic/herb, onion, or blue cheese (toxic roquefortine mold).',
+    '腹瀉、嘔吐、脹氣或胰臟炎風險。','Diarrhea, gas, vomiting, pancreatitis.',165],
+  ['cottage-cheese','dairy','茅屋起司 / 瑞可塔','Cottage & Ricotta Cheese','茅屋奶酪瑞可塔起司白奶酪','C','C',
+    '乳糖與脂肪比硬起司低，極少量原味尚可','Lower lactose/fat; small plain spoonful ok occasionally',
+    '選用原味低鈉無香草版，不耐乳製品之貓狗仍可能拉肚子。','Choose plain low-sodium varieties; monitor for loose stools.',
+    '軟便、腹脹或過敏發癢。','Soft stool, gas, or dairy allergy itch.',166],
+  ['blue-cheese','dairy','藍紋起司 / 黴菌熟成起司','Blue Cheese / Roquefort','蓝纹奶酪蓝纹起司臭奶酪','T','T',
+    '禁忌：熟成黴菌含羅克福爾黴毒素，恐致抽搐','Toxic: roquefortine C mycotoxin causes tremors/seizures',
+    '除了極高脂與高鹽外，其黴菌代謝物對狗特別危險，切勿讓寵物舔食起司拼盤。','Even small bits risk mycotoxin toxicity on top of severe GI/pancreatitis danger.',
+    '嘔吐、腹瀉、發燒、肌肉顫抖、抽搐。','Vomiting, diarrhea, fever, muscle tremors, seizures.',167],
+  ['butter','dairy','奶油 / 無鹽奶油','Butter & Margarine','黄油奶油人造黄油牛油','C','C',
+    '極高油脂易引起胰臟炎與腹瀉，無營養必要','Very high fat; high pancreatitis and diarrhea risk',
+    '吐司或牛排煎烤奶油切勿給毛孩舔盤子，部分人造奶油含反式脂肪與添加劑。','Keep buttered dishes and sticks covered; offers fat without nutritional value.',
+    '嘔吐、油膩腹瀉、急性胰臟炎腹痛。','Vomiting, greasy diarrhea, acute pancreatitis.',168],
+  ['ice-cream','dairy','冰淇淋 / 霜淇淋','Ice Cream & Gelato','冰激凌冰淇淋雪糕甜筒霜淇淋','T','T',
+    '禁忌：高糖乳糖高脂，且常見巧克力／木糖醇','Unsafe: sugar, lactose, fat & toxic cocoa/xylitol/raisins',
+    '巧克力、葡萄乾朗姆、夏威夷果與無糖（木糖醇）口味皆有立即致命毒性！','Flavors like chocolate, macadamia, rum-raisin, or sugar-free (xylitol) are dangerous.',
+    '嘔吐、腹瀉、脹氣，誤食毒性口味會顫抖或衰竭。','GI upset; tremors, hypoglycemia, or collapse with toxic flavors.',169],
+  ['whipped-cream','dairy','鮮奶油 / 發泡奶油','Whipped Cream','鲜奶油奶油泡奶盖','C','C',
+    '極高脂肪高糖且乳糖高，不建議給寵物舔','Very fatty, sugary & high lactose; avoid sharing',
+    '咖啡飲品與蛋糕上的奶蓋常連同咖啡因或可可粉，尤其避免讓貓狗舔杯口。','Toppings on coffee/desserts often mix in caffeine or cocoa powder.',
+    '腹瀉、嘔吐、胰臟炎風險。','Diarrhea, vomiting, pancreatitis.',170],
+  ['condensed-milk','dairy','煉乳 / 焦糖醬','Condensed Milk & Caramel','炼乳炼奶焦糖酱','T','T',
+    '超高糖分濃縮乳製品，極易致腹瀉與肥胖','Extremely sugary, sticky & lactose-dense—avoid',
+    '刨冰與草莓上的煉乳對貓狗負荷極大，請改給純水煮肉或原味冰草莓丁。','Keep shaved-ice toppings and canned milk sealed away.',
+    '劇烈腹瀉、嘔吐、血糖驟升。','Diarrhea, vomiting, blood sugar spikes.',171],
+  ['cheesecake-pudding','dairy','起司蛋糕 / 布丁 / 奶酪','Cheesecake, Pudding & Custard','芝士蛋糕布丁奶酪蛋挞','T','T',
+    '高脂高糖且常含香草精（酒精）、可可或木糖醇','Unsafe: sugar, fat, vanilla alcohol & possible cocoa/xylitol',
+    '烘焙甜點經常隱藏對毛孩危險的成分（尤其葡萄乾餅底與減糖木糖醇），完全別分食。','Desserts hide risks like raisins, dark cocoa, nutmeg, alcohol, and xylitol.',
+    '嘔吐、腹瀉、胰臟炎或低血糖神經症狀。','GI upset, pancreatitis, or toxin-specific emergencies.',172],
+  ['boba-milk-tea','dairy','珍珠奶茶 / 手搖飲','Bubble Milk Tea (Boba)','珍珠奶茶珍奶波霸奶茶手摇饮','T','T',
+    '禁忌：含咖啡因、高糖、奶精且珍珠易噎喉','Toxic risk: tea caffeine, sugar, dairy & choking tapioca',
+    '喝完的手搖杯務必蓋緊，貓狗常伸舌舔食杯底剩餘奶茶或嚼到未吸完的Ｑ彈珍珠。','Combines caffeine toxicity (tea), choking risk (boba pearls), and high sugar/dairy.',
+    '焦躁喘氣、心跳加速、嘔吐腹瀉、珍珠噎喉窒息。','Restlessness, rapid heart rate, GI upset, choking hazard.',173],
+  ['oat-almond-milk','dairy','燕麥奶 / 杏仁奶','Oat & Almond Milk','燕麦奶杏仁奶植物奶','C','C',
+    '確認無木糖醇無糖無香草精，仍非必須飲品','Only unsweetened/xylitol-free tiny sips; water is best',
+    '部分低卡植物奶添加木糖醇、咖啡或可可粉，飲品本身對貓狗沒有清水健康。','Avoid barista, chocolate, or sweetened plant milks; read labels for xylitol.',
+    '過量易引起脹氣或軟便，含代糖則危險。','Excess causes GI upset; sweeteners pose toxin risks.',174],
+  ['egg-tart-pancake','dairy','鬆餅 / 蛋塔 / 可頌','Pancakes, Egg Tart & Croissant','松饼蛋挞可颂华夫饼','C','C',
+    '高油高糖奶油澱粉，忌沾蜂蜜糖漿或含巧克力','High fat/sugar pastry; skip syrup, cocoa & xylitol',
+    '奶油層疊的可頌與蛋塔容易引發腸胃炎，若沾到楓糖含木糖醇款更危險。','Rich buttery pastries risk pancreatitis; check syrups for xylitol.',
+    '嘔吐、腹瀉、發胖或胰臟炎。','GI upset, weight gain, pancreatitis.',175],
+
+  // ═══ SNACKS & SWEETS (26) ═══
+  ['chocolate-dark','snack','黑巧克力 / 烘焙可可','Dark & Baking Chocolate','黑巧克力苦甜巧克力可可粉巧克力豆烘焙巧克力','E','E',
+    '劇毒：高濃度可可鹼與咖啡因，小型寵物恐致死','Extreme toxin: high theobromine & caffeine; potentially fatal',
+    '可可粉與烘焙黑巧克力毒性極高！濃度越高、寵物體重越輕越危險，誤食請立刻就醫。','Baker’s chocolate & cocoa powder are most lethal. Contact a vet immediately upon ingestion.',
+    '躁動過度興奮、流口水、嘔吐腹瀉、劇渴、心律不整、肌肉顫抖、抽搐、昏迷。','Hyperactivity, panting, vomiting, diarrhea, arrhythmias, tremors, seizures, collapse.',2],
+  ['chocolate-milk','snack','牛奶巧克力 / 金莎','Milk Chocolate','牛奶巧克力朱古力巧克力棒金莎巧克力饼干','E','T',
+    '危險中毒：仍含足量可可鹼與高脂肪高糖','Toxic: contains dangerous theobromine, fat & sugar',
+    '雖毒性低於黑巧克力，但小型犬與貓吃下幾格仍可能出現嚴重心臟與神經症狀，勿輕忽。','Less potent than dark chocolate but still toxic—especially for small dogs and cats.',
+    '嘔吐、腹瀉、口渴多尿、心跳過快、煩躁喘氣、顫抖。','Vomiting, diarrhea, restlessness, panting, racing heart, tremors.',176],
+  ['chocolate-white','snack','白巧克力','White Chocolate','白巧克力白朱古力','C','C',
+    '可可鹼極低，但高脂高糖仍恐引發胰臟炎','Minimal theobromine, but heavy fat/sugar risks pancreatitis',
+    '雖極少造成典型可可鹼神經中毒，但對腸胃與胰臟仍十分危險，務必妥善收好。','Rarely causes theobromine poisoning, yet still risks severe GI upset and pancreatitis.',
+    '嘔吐、油膩腹瀉、腹痛。','Vomiting, diarrhea, abdominal pain.',177],
+  ['xylitol-gum','snack','無糖口香糖 / 薄荷糖（木糖醇）','Sugar-Free Gum & Mints (Xylitol)','木糖醇口香糖无糖糖果白桦糖薄荷糖','E','C',
+    '對狗致命劇毒！極微量即致急性低血糖與肝衰竭','Lethal to dogs! Tiny dose causes hypoglycemia & liver failure',
+    '包包裡的無糖口香糖、喉糖與牙膏務必拉好拉鍊！貓目前未證實同等低血糖劇毒但仍須嚴禁。','Keep purses/pockets sealed—check labels for "xylitol" or "birch sugar". Keep away from cats too.',
+    '狗於 15–60 分鐘內嘔吐、步態搖晃、虛弱癱軟、抽搐、黃疸、昏迷。','Dogs: vomiting, staggering, sudden weakness, tremors, seizures, jaundice, coma.',2],
+  ['dried-fruit','snack','果乾 / 芒果乾 / 莓果乾','Dried Fruit (Mango, Berry, etc.)','果干芒果干蔓越莓干蜜饯果脯','T','T',
+    '禁忌：濃縮超高糖且常混葡萄乾或木糖醇防腐','Unsafe: concentrated sugar; often mixed with raisins/xylitol',
+    '混在堅果包裡的葡萄乾與黑醋栗最常造成誤食急診，任何市售果乾皆請收好。','Trail mixes frequently hide lethal raisins or xylitol coatings.',
+    '腹瀉、血糖飆升；若含葡萄乾恐急性腎衰竭。','Diarrhea, sugar spike; acute kidney failure if raisins present.',178],
+  ['candy-gummy','snack','糖果 / 軟糖 / 棉花糖','Candy, Gummies & Marshmallows','糖果软糖QQ糖棉花糖棒棒糖','T','T',
+    '禁忌：高糖且極高機率隱藏木糖醇或咖啡因','Unsafe: sugar hazard and major hidden-xylitol risk',
+    '軟糖與棉花糖常被標示為「無糖」而改用木糖醇，加上亮麗包裝易被誤吞造成阻塞。','Sugar-free gummies/marshmallows frequently use lethal xylitol; wrappers block GI.',
+    '嘔吐、腹瀉、包裝卡喉；若含木糖醇迅速抽搐癱軟。','GI upset, wrapper choking; rapid hypoglycemia if xylitol present.',179],
+  ['cake-cookies','snack','蛋糕 / 餅乾 / 糕點','Cake, Cookies & Pastries','蛋糕饼干曲奇蛋黄酥绿豆椪','T','T',
+    '禁忌：高脂高糖且常含可可、葡萄乾、堅果或酒精','Unsafe: fat, sugar & frequent cocoa/raisins/nuts/alcohol',
+    '生日蛋糕或節慶糕點請絕對不要給毛孩「舔一口奶油」，誤判成分非常危險。','Never share birthday cake or pastries that may conceal raisins, nuts, or xylitol.',
+    '嘔吐、腹瀉、胰臟炎或誤食毒性食材之急症。','GI upset, pancreatitis, or severe toxicity from hidden ingredients.',180],
+  ['donuts','snack','甜甜圈 / 吉拿棒','Donuts & Churros','甜甜圈多拿滋吉拿棒','T','T',
+    '高油炸麵團配糖粉巧克力，極危胰臟與中毒','Unsafe: fried dough, sugar & frequent chocolate/xylitol glazes',
+    '若撒有可可粉、肉豆蔻、夏威夷果碎片或木糖醇糖霜，更屬雙重中毒風險。','Fried sugary rings risk pancreatitis; glazes often hide cocoa, nutmeg, or xylitol.',
+    '嘔吐、腹瀉、劇烈腹痛、精神萎靡。','Vomiting, diarrhea, abdominal pain, lethargy.',181],
+  ['potato-chips','snack','洋芋片 / 薯條 / 蝦味先','Potato Chips & French Fries','薯片洋芋片薯条虾味先乐事','T','T',
+    '禁忌：高油高鹽，且酸奶洋蔥/蒜香口味含毒粉','Unsafe: greasy, very salty & often onion/garlic dusted',
+    '原味薯條也不健康；海苔、洋蔥、起司與烤肉風味零食更可能含有洋蔥大蒜粉。','Seasoned chips commonly contain onion/garlic powder plus dangerous sodium.',
+    '劇渴、嘔吐、油膩腹瀉、胰臟炎或貧血風險。','Thirst, vomiting, diarrhea, pancreatitis, allium risk.',182],
+  ['pretzels','snack','蝴蝶餅 / 椒鹽脆餅','Salted Pretzels','椒盐脆饼蝴蝶饼干咸脆饼','C','C',
+    '原味無鹽極小塊無礙，粗鹽椒鹽脆餅高鈉危險','Unsalted plain crumb ok; salted pretzels overload sodium',
+    '表面黏附大片粗海鹽的零食對小型犬貓極易造成鹽分過量或口渴不適。','Remove thick salt crystals; high sodium harms small pets quickly.',
+    '嘔吐、腹瀉、劇烈口渴、頻尿。','Vomiting, diarrhea, excessive thirst.',183],
+  ['seaweed-nori','snack','海苔（原味無調味）','Plain Unseasoned Seaweed / Nori','海苔紫菜原味海苔韩式海苔','S','S',
+    '無鹽無油純烤海苔微量安心，忌麻油鹽味','Plain unseasoned nori safe sparingly; skip oiled/salted',
+    '市售元本山或韓式海苔常刷大量麻油、鹽巴、辣椒或味精，切勿給貓狗吃。','Only pure unseasoned sushi nori; skip salty, oily, wasabi, or spicy snack packs.',
+    '吃太多含碘偏高恐影響甲狀腺；調味款高鈉致渴。','Excess iodine affects thyroid; seasoned packs overload sodium.',184],
+  ['rice-cracker','snack','仙貝 / 米餅（調味）','Seasoned Rice Crackers','仙贝米饼雪饼旺旺仙贝','T','T',
+    '禁忌：醬油糖霜與高鈉調味，部分含蔥粉','Unsafe: soy sauce glaze, sugar, sodium & spice powders',
+    '寵物可偶爾吃「無糖無鹽」純嬰兒米餅碎，但成人仙貝雪餅務必避開。','Do not share seasoned senbei or glazed rice crackers.',
+    '口渴、嘔吐、腹瀉。','Thirst, vomiting, diarrhea.',185],
+  ['pineapple-cake','snack','鳳梨酥 / 太陽餅 / 蛋黃酥','Pineapple Cake & Mooncakes','凤梨酥太阳饼老婆饼蛋黄酥月饼','T','T',
+    '禁忌：重奶油高糖與鹹蛋黃，極高胰臟炎風險','Unsafe: heavy butter, sugar & salted egg yolk',
+    '年節禮盒月餅更有蓮蓉、棗泥、核桃、夏威夷果與火腿蔥酥等危險內餡，務必收進高櫃。','Holiday pastries pack butter, sugar, and often nuts, raisins, or savory alliums.',
+    '嘔吐、腹瀉、腹痛、急性胰臟炎。','Vomiting, diarrhea, severe abdominal pain.',186],
+  ['egg-roll','snack','蛋捲 / 餅乾棒','Egg Rolls & Wafer Sticks','蛋卷百奇饼干棒巧克力棒','T','T',
+    '高脂高糖酥皮，且常夾可可、抹茶、芝麻與堅果','Unsafe: buttery sugar pastry; often cocoa/matcha/nut filled',
+    '市售蛋捲掉屑極易被地面毛孩舔食，咖啡、抹茶與肉鬆口味皆具額外風險。','Coffee, matcha, chocolate, and pork-floss fillings add distinct toxic risks.',
+    '嘔吐、腹瀉、胰臟負擔或毒性成分症狀。','GI upset, pancreatitis, or caffeine/cocoa toxicity.',187],
+  ['red-bean-soup','snack','紅豆湯 / 綠豆湯','Sweet Red/Mung Bean Soup','红豆汤绿豆汤甜汤薏仁汤','C','C',
+    '無糖純煮豆微量可，含糖甜湯易脹氣拉肚子','Tiny unsweetened beans ok; sugary sweet soup upsets GI',
+    '生紅豆含毒性植物凝集素務必煮爛；切勿分享加了大量二砂糖、黑糖與芋圓的甜湯。','Raw red beans are toxic; cooked sugary soups cause gas, diarrhea, and choking on toppings.',
+    '脹氣、嘔吐、腹瀉。','Gas, bloating, diarrhea.',188],
+  ['grass-jelly','snack','仙草凍 / 愛玉凍（無糖）','Plain Grass Jelly & Aiyu','仙草冻爱玉烧仙草仙草蜜','C','C',
+    '無糖純凍微量一般無劇毒，忌黑糖檸檬汁與料','Plain unsweetened tiny bit low-risk; skip sugar/lemon/toppings',
+    '燒仙草常含高糖花生與粉圓、愛玉則多加檸檬汁與糖水，因此不建議主動餵食。','Avoid lemon juice (especially toxic for cats), brown sugar, peanuts, and boba.',
+    '腹瀉、糖分過高或檸檬刺激嘔吐。','Diarrhea or citrus irritation from added lemon.',189],
+  ['honey','snack','蜂蜜','Honey','蜂蜜百花蜜蜂蜜水','C','C',
+    '成犬可偶爾極微量，幼犬/糖尿病/貓應避免','Tiny drop ok for healthy adult dogs; skip puppies & cats',
+    '一歲以下幼犬免疫力不足忌生蜂蜜（肉毒桿菌孢子風險），且極高糖容易胖與蛀牙。','Never feed raw honey to puppies (<1 yr, botulism risk) or diabetic/overweight pets.',
+    '幼犬虛弱麻痺風險；過量腹瀉、肥胖、高血糖。','Rare infant-like botulism risk in puppies; sugar overload.',190],
+  ['maple-syrup','snack','楓糖漿 / 鬆餅糖漿','Maple & Pancake Syrup','枫糖浆松饼糖浆玉米糖浆','C','C',
+    '純楓糖極微量無毒但高糖；減糖款防木糖醇','Pure maple is non-toxic but sugary; check sugar-free for xylitol',
+    '市售「低卡／零糖鬆餅糖漿」常使用致命木糖醇，狗誤食極危險！','Always check "sugar-free" pancake syrups for lethal xylitol.',
+    '高糖導致軟便；木糖醇款引發抽搐肝衰竭。','High sugar causes GI upset; xylitol causes fatal hypoglycemia.',191],
+  ['jam-jelly','snack','果醬（草莓／藍莓／葡萄）','Jam & Jelly','果酱草莓酱蓝莓酱葡萄酱花生酱','T','T',
+    '禁忌：葡萄果醬劇毒，無糖果醬則恐含木糖醇','Unsafe: grape jam is lethal; sugar-free hides xylitol',
+    '任何標榜低糖、高纖或葡萄口味的果醬皆極高危險，一般高糖果醬也完全無益。','Grape/currant jam threatens kidneys; sugar-free jam often hides xylitol.',
+    '視口味可能急性腎衰竭、低血糖抽搐或腹瀉。','Kidney failure (grape), hypoglycemia (xylitol), or GI upset.',192],
+  ['licorice','snack','甘草糖 / 甘草芭樂粉','Licorice Candy','甘草糖黑糖甘草甘草粉','T','T',
+    '禁忌：甘草酸恐致血壓飆升與電解質失衡','Toxic in excess: glycyrrhizin raises blood pressure & drops potassium',
+    '歐美黑甘草糖與台灣夜市甘草粉過量皆可能影響腎上腺與心臟機能，應避免。','Both sweet candy and spiced licorice powders can disrupt potassium and heart rhythm.',
+    '虛弱、高血壓、嘔吐、心跳異常。','Weakness, hypertension, vomiting, arrhythmias.',193],
+  ['protein-bar','snack','能量棒 / 蛋白棒','Protein & Energy Bars','蛋白棒能量棒燕麦棒代餐棒','E','T',
+    '極高風險：幾乎常含木糖醇、巧克力、葡萄乾或堅果','Extreme hazard: frequently packed with xylitol, cocoa & raisins',
+    '健身袋最常見誤食急診來源之一！務必拉上拉鍊，勿放在低矮桌面或地板。','One of the top gym-bag poisoning emergencies—always zip away from pets.',
+    '低血糖抽搐、嘔吐、腎衰竭或心律不整。','Hypoglycemia/seizures, vomiting, kidney failure, arrhythmias.',194],
+  ['pop-rocks-mint','snack','涼喉糖 / 口腔清新噴霧','Throat Lozenges & Breath Spray','喉糖口香糖清新喷雾薄荷糖','E','T',
+    '高度危險：無糖款常含高濃木糖醇與薄荷精油','Extreme risk: often loaded with xylitol & menthol/eucalyptus oils',
+    '貓舔到薄荷／尤加利精油亦可能引發嚴重神經與肝臟中毒，請徹底收納。','Both xylitol (dogs) and concentrated mint/eucalyptus oils (cats) are dangerous.',
+    '虛弱、嘔吐、流口水、歩態不穩、抽搐。','Weakness, vomiting, drooling, tremors, seizures.',195],
+  ['pudding-gelatin','snack','果凍 / 蒟蒻果凍','Jelly & Konjac Cups','果冻蒟蒻果冻椰果','T','T',
+    '高度窒息風險：滑溜Ｑ彈整顆吞嚥易塞氣管','Severe choking hazard plus sugar/artificial sweeteners',
+    '迷你蒟蒻果凍尤其危險，加上部分無糖果凍含木糖醇，應完全避免。','Slippery firm texture blocks airways; check zero xylitol in sugar-free cups.',
+    '哽噎窒息、嘔吐、若含木糖醇抽搐低血糖。','Choking, vomiting, possible xylitol hypoglycemia.',196],
+  ['chocolate-spread','snack','巧克力榛果醬（Nutella）','Chocolate Hazelnut Spread','巧克力酱榛果酱能多益Nutella','E','E',
+    '劇毒：含可可、高脂、高糖與榛果','Toxic: combines cocoa theobromine, heavy fat & sugar',
+    '哪怕只是舔到抹刀或吐司邊緣，對小型犬貓皆具有風險，請立刻擦拭或就醫諮詢。','Never let pets lick knives, jars, or edges coated in chocolate spread.',
+    '喘氣、躁動、嘔吐、腹瀉、心律不整、顫抖。','Panting, restlessness, vomiting, diarrhea, arrhythmias, tremors.',197],
+  ['peanut-candy','snack','花生糖 / 牛軋糖 / 芝麻糖','Peanut Brittle & Nougat','花生糖牛轧糖芝麻糖贡糖','T','T',
+    '黏牙窒息且高糖高脂，常藏堅果與夏威夷果','Unsafe: choking, hard sugar, heavy fat & toxic hidden nuts',
+    '過年糖果盤常見牛軋糖黏牙卡喉、並混有杏仁或夏威夷果，務必蓋上盒蓋。','Sticky candies choke pets; nougat frequently conceals toxic macadamias.',
+    '哽噎、斷牙、嘔吐腹瀉、夏威夷果後腳無力。','Choking, cracked teeth, GI upset, nut-specific toxicity.',198],
+  ['shaved-ice','snack','剉冰 / 芒果冰 / 豆花','Shaved Ice & Sweet Tofu Pudding','刨冰挫冰芒果冰豆花芋圆冰','C','C',
+    '純冰塊狗可舔消暑；加煉乳糖水紅豆料請避開','Plain ice cubes safe to lick; skip syrups, milk & toppings',
+    '想降溫只需給純淨開水製成的冰塊即可（注意別給超大硬塊防咬裂牙齒）。','Plain small ice chips cool dogs safely without sugary condensed milk or choking toppings.',
+    '糖水煉乳引發腹瀉；咬大塊冰恐崩裂牙齒。','Syrups cause diarrhea; huge ice blocks risk tooth fractures.',199],
+
+  // ═══ DRINKS & SEASONINGS (24) ═══
+  ['water','seasoning','乾淨飲用水','Fresh Drinking Water','水白开水饮用水清水温水','S','S',
+    '最健康且唯一必備的日常飲品，隨時保持新鮮','Essential daily hydration—keep fresh bowls always available',
+    '建議每日更換並清洗水碗防生物膜；貓偏好流動水或寬口碗，多擺幾處提升喝水量。','Refresh bowls daily and wash away slime. Wide bowls or fountains encourage cats to drink.',
+    '無；但若喝水量暴增暴減請及早就醫檢查腎臟或血糖。','Safe; sudden changes in thirst warrant a vet check.',200],
+  ['coffee','seasoning','咖啡 / 咖啡渣 / 咖啡豆','Coffee, Espresso & Grounds','咖啡美式拿铁咖啡渣咖啡豆咖啡糖','E','E',
+    '劇毒：高濃度咖啡因興奮心臟與神經系統','Extreme toxin: caffeine triggers severe cardiac/CNS signs',
+    '垃圾桶內的濾掛咖啡包、咖啡渣與桌上冰拿鐵（加牛奶）皆是常見中毒原因。','Used grounds and pods retain lethal caffeine; secure kitchen trash cans tightly.',
+    '焦躁喘氣、嘔吐、心跳極快、高血壓、發燒、抽搐、休克。','Restlessness, panting, vomiting, racing heart, fever, tremors, seizures.',201],
+  ['tea','seasoning','茶葉 / 紅茶 / 綠茶 / 烏龍茶','Black, Green & Oolong Tea','茶红茶绿茶乌龙茶普洱茶包','T','T',
+    '禁忌：含咖啡因與茶鹼，茶包更濃縮危險','Toxic: caffeine and theophylline; tea bags concentrated',
+    '無糖冷泡茶同樣有毒！務必收妥沖泡過的茶包與未喝完的馬克杯。','Even unsweetened iced tea contains caffeine. Keep wet tea bags secured.',
+    '嘔吐、躁動、喘氣、心律不整、肌肉顫抖。','Vomiting, hyperactivity, rapid pulse, tremors.',202],
+  ['matcha','seasoning','抹茶粉 / 抹茶拿鐵','Matcha Powder & Drinks','抹茶抹茶粉抹茶蛋糕抹茶拿铁','E','E',
+    '高濃度風險：直接攝入整片茶葉咖啡因更濃縮','High toxicity: whole-leaf powder concentrates caffeine',
+    '比起一般茶水，灑滿蛋糕與冰淇淋的抹茶粉咖啡因密度高出數倍，絕對禁食。','Concentrated powdered tea delivers much more caffeine per bite than brewed tea.',
+    '過度亢奮、喘氣、嘔吐、心跳過快、發抖抽搐。','Hyperactivity, panting, vomiting, tachycardia, tremors.',203],
+  ['alcohol','seasoning','酒精（啤酒／紅酒／烈酒）','Alcohol (Beer, Wine, Spirits)','酒啤酒红酒威士忌米酒高粱酒精','E','E',
+    '極度劇毒：少量乙醇即傷肝腎腦並致低血糖','Extreme toxin: ethanol causes rapid CNS/respiratory depression',
+    '啤酒、雞尾酒、含酒甜點（提拉米蘇）、料理米酒與未熟酒釀一律嚴禁舔食！','Never let pets lick beer spills, wine glasses, liquor desserts, or cooking rice wine.',
+    '步態蹣跚、嘔吐、嗜睡、呼吸緩慢、低體溫、抽搐、昏迷。','Staggering, vomiting, drowsiness, slow breathing, hypothermia, seizures, coma.',204],
+  ['energy-drink','seasoning','能量飲料 / 提神飲','Energy Drinks','能量饮料红牛蛮牛魔爪咖啡因','E','E',
+    '劇毒：含超高咖啡因、牛磺酸過量與木糖醇','Extreme toxin: heavy caffeine, stimulants & often xylitol',
+    '即使只打翻幾口在地板上舔食，也對小型犬貓心臟造成強烈衝擊。','Massive caffeine plus guarana/sweeteners rapidly overstimulate pets.',
+    '劇烈嘔吐、喘氣躁動、心律不整、抽搐、虛脫。','Vomiting, agitation, severe arrhythmias, tremors, collapse.',205],
+  ['soda-cola','seasoning','可樂 / 汽水 / 氣泡飲','Soda & Cola','可乐雪碧汽水碳酸饮料无糖可乐','T','T',
+    '禁忌：含咖啡因、高糖、磷酸或人工代糖','Unsafe: caffeine, sugar, acid & possible artificial sweeteners',
+    'Zero 可樂雖無糖，但可能含阿斯巴甜等甜味劑與咖啡因，仍會導致焦躁與腸胃不適。','Both regular and diet colas contain caffeine and additives unsafe for pets.',
+    '脹氣、嘔吐、焦躁不安、心跳加快。','Gas, vomiting, restlessness, elevated heart rate.',206],
+  ['fruit-juice','seasoning','市售果汁 / 葡萄汁','Store-Bought Fruit Juice','果汁葡萄汁苹果汁柳橙汁','T','T',
+    '禁忌：超高糖分，葡萄汁與柑橘汁更具毒性','Unsafe: concentrated sugar; grape/citrus juices are toxic',
+    '即使 100% 純果汁也濃縮了過多糖分與果酸，葡萄汁則有急性腎衰竭危險！','Grape juice can harm kidneys just like whole grapes; citrus oils harm cats.',
+    '腹瀉、血糖飆升；葡萄汁恐引起急性腎衰竭。','Diarrhea, sugar spike; acute kidney failure from grape juice.',207],
+  ['coconut-water','seasoning','純椰子水','Plain Coconut Water','椰子水天然椰子汁','C','C',
+    '純天然極微量尚可，高鉀且非必要（腎病避免）','Tiny plain sips ok; high potassium risky for kidney disease',
+    '市售罐裝椰子水常含糖與防腐劑；寵物腎臟不佳時過量鉀離子相當危險。','Avoid sweetened brands. Excess potassium burdens pets with kidney or heart issues.',
+    '高血鉀（軟弱、心律不整）或腹瀉。','Excess may cause diarrhea or elevated potassium.',208],
+  ['sports-drink','seasoning','運動飲料（舒跑／寶礦力）','Sports Drinks','运动饮料舒跑宝矿力电解质水','C','C',
+    '含高糖高鈉，非獸醫處方請勿自行稀釋灌飲','High sugar & sodium; never replace vet electrolyte plans',
+    '寵物脫水或拉肚子時若需要補充電解質，應使用獸醫開立或寵物專用電解質，而非人類飲料。','Contains sugar/citric acid/sweeteners (sometimes xylitol). Ask a vet for hydration plans.',
+    '腹瀉加重、高鈉負擔、含代糖則低血糖危險。','May worsen diarrhea; xylitol variants threaten dogs.',209],
+  ['salt','seasoning','食鹽 / 海鹽 / 鹽水','Table Salt & Sea Salt','盐食盐海盐盐水盐罐','E','E',
+    '劇毒：過量鈉離子恐導致腦水腫與高血鈉症','Extreme toxin: salt poisoning causes cerebral edema/seizures',
+    '絕不可用「濃鹽水催吐」！人類誤用鹽水幫貓狗催吐反會引發致命高血鈉急診。','NEVER induce vomiting with salt water—a major cause of fatal sodium toxicity.',
+    '劇烈嘔吐、大量飲水、腹瀉、顫抖、高燒、抽搐、昏迷。','Vomiting, extreme thirst, diarrhea, tremors, fever, seizures, coma.',210],
+  ['soy-sauce','seasoning','醬油 / 醬油膏 / 蠔油','Soy Sauce & Oyster Sauce','酱油酱油膏蚝油生抽老抽','T','T',
+    '禁忌：超高鈉濃縮，一湯匙足以危及小型寵物','Toxic risk: extreme sodium concentration in small splashes',
+    '即使只是舔到生魚片沾醬碟子也非常鹹，貓與吉娃娃等小型犬尤須小心。','Even licking a sushi dipping dish delivers dangerous sodium to small pets.',
+    '狂喝水、頻尿、嘔吐、腹瀉、顫抖、抽搐。','Extreme thirst, urination, vomiting, tremors, seizures.',211],
+  ['sugar-white','seasoning','白砂糖 / 黑糖 / 冰糖','Refined Sugar','白糖红糖黑糖冰糖','C','C',
+    '無立即劇毒但毫無營養，長期傷牙致胖與糖尿','Non-toxic in crumbs, but drives obesity, decay & diabetes',
+    '無需在任何毛孩食物內加糖；誤食整袋仍會引發嘔吐與血糖劇烈震盪。','Never sweeten pet food; large spills cause GI upset and blood sugar spikes.',
+    '腹瀉、肥胖、糖尿病、牙周問題。','Diarrhea, obesity, diabetes, dental disease.',212],
+  ['black-pepper','seasoning','黑胡椒 / 白胡椒','Black & White Pepper','黑胡椒白胡椒胡椒粉胡椒粒','C','C',
+    '刺激呼吸道與腸胃，少量誤食易打噴嚏嘔吐','Irritates airways, nose, eyes, and GI lining',
+    '雖非劇毒但辛辣刺激感強，貓狗聞到容易狂打噴嚏、流淚與流口水。','Skip pepper on all cooked meats or bland chicken diets.',
+    '狂打噴嚏、流口水、乾嘔、腹瀉。','Sneezing, drooling, gagging, mild GI upset.',213],
+  ['hot-sauce','seasoning','辣醬 / 豆瓣醬 / 沙茶醬','Hot Sauce & Shacha Sauce','辣酱辣椒酱豆瓣酱沙茶酱蒜蓉酱','T','T',
+    '禁忌：辣椒素、超高鈉，沙茶豆瓣更含大蒜洋蔥','Toxic risk: capsaicin, high sodium & hidden garlic/onion',
+    '火鍋沾醬（沙茶＋蔥花＋蒜泥）是台灣冬季最危險的餐桌組合，務必收遠！','Hotpot sauces combine toxic garlic/scallions with heavy grease and salt.',
+    '流口水、嘔吐、腹瀉、溶血性貧血風險。','Drooling, vomiting, diarrhea, allium anemia risk.',214],
+  ['vinegar','seasoning','白醋 / 烏醋 / 蘋果醋','Vinegar (All Types)','白醋陈醋乌醋苹果醋米醋','C','C',
+    '強酸刺激胃壁與食道，烏醋另含蔥蒜香料','Acidic GI irritant; black vinegar often has alliums/spices',
+    '未稀釋醋液會灼傷刺激口腔與食道，網路偏方切勿自行加進飲水或耳朵。','Do not add undiluted vinegar to water bowls or DIY ear remedies.',
+    '嘔吐、流口水、腹痛、口腔發紅。','Vomiting, drooling, stomach pain.',215],
+  ['mustard-wasabi','seasoning','黃芥末 / 哇沙比（山葵）','Mustard & Wasabi','芥末黄芥末哇沙比山葵','T','T',
+    '禁忌：芥末籽刺激腸胃，常誘發劇烈嘔吐腹瀉','Toxic/irritating: triggers severe vomiting and GI inflammation',
+    '生魚片旁的山葵與熱狗黃芥末皆十分危險，絕對禁止讓寵物舔食。','Wasabi burns mucous membranes; mustard seeds irritate the stomach severely.',
+    '流口水、劇烈嘔吐、腹瀉、抓嘴、呼吸急促。','Drooling, severe vomiting, diarrhea, pawing at mouth.',216],
+  ['ketchup-mayo','seasoning','番茄醬 / 美乃滋（沙拉醬）','Ketchup & Mayonnaise','番茄酱美乃滋沙拉酱千岛酱','T','T',
+    '禁忌：番茄醬含洋蔥粉與糖鹽；美乃滋高脂','Unsafe: ketchup has onion/garlic/salt; mayo is pure fat',
+    '無糖番茄醬甚至含有致命木糖醇，漢堡、蛋餅與沙拉中的醬料都務必避開。','Ketchup hides onion powder/salt (or xylitol); mayo triggers acute pancreatitis.',
+    '嘔吐、腹瀉、胰臟炎或貧血/低血糖。','GI upset, pancreatitis, possible allium/xylitol toxicity.',217],
+  ['oils-cooking','seasoning','橄欖油 / 椰子油 / 麻油','Olive, Coconut & Sesame Oil','橄榄油椰子油香油麻油沙拉油','C','C',
+    '純油微量不致毒，但高脂熱量恐引發胰臟炎','Non-toxic in drops, but heavy fat risks diarrhea/pancreatitis',
+    '一般均衡飼料已有足夠脂肪，額外淋麻油或椰子油容易軟便或變胖（特別是有胰臟炎病史）。','Complete pet diets already provide fats; skip pouring extra cooking oils.',
+    '油膩軟便、嘔吐、體重上升、胰臟炎。','Greasy diarrhea, vomiting, weight gain, pancreatitis.',218],
+  ['baking-soda','seasoning','小蘇打粉 / 泡打粉','Baking Soda & Baking Powder','小苏打粉泡打粉碳酸氢钠','T','T',
+    '禁忌：大量誤食恐致電解質失衡與心律不整','Toxic in quantity: electrolyte imbalance & muscle spasms',
+    '居家清潔用的整盒小蘇打粉務必收於高櫃，貓狗舔食少量亦會引起腸胃不適。','Keep laundry/fridge boxes of baking soda out of reach.',
+    '嘔吐、腹瀉、肌肉痙攣、心跳異常、嗜睡。','Vomiting, diarrhea, muscle spasms, arrhythmias, lethargy.',219],
+  ['nutmeg','seasoning','肉豆蔻（香料）','Nutmeg','肉豆蔻肉豆蔻粉肉桂苹果派香料','E','E',
+    '劇毒：含肉豆蔻醚，恐引發幻覺顫抖與抽搐','Extreme toxin: myristicin causes hallucinations & seizures',
+    '常見於南瓜派、蛋奶酒與烘焙餅乾，絕不可誤用含香料的南瓜罐頭給寵物吃！','Check canned pumpkin labels carefully—never use spiced pumpkin pie filling.',
+    '口乾、方向感喪失、幻想躁動、嘔吐、高血壓、抽搐。','Disorientation, agitation, vomiting, high blood pressure, tremors, seizures.',220],
+  ['cinnamon','seasoning','肉桂（粉／棒）','Cinnamon','肉桂肉桂粉桂皮肉桂卷','C','C',
+    '少量通常不致命，但刺激口腔肺部且桂皮傷肝','Mildly toxic/irritating; Cassia cinnamon stresses liver',
+    '吸入肉桂粉會劇烈咳嗽窒息；肉桂捲含高油高糖，可能另含肉豆蔻與葡萄乾。','Powdered spice irritates lungs/mouth; baked cinnamon rolls add fat, sugar, and raisins.',
+    '咳嗽、嘔吐、腹瀉、低血糖或口腔刺激。','Coughing, mouth irritation, vomiting, diarrhea, mild hypoglycemia.',221],
+  ['vanilla-extract','seasoning','純香草精（含酒精）','Vanilla Extract','香草精香草精油烘焙香草精','T','T',
+    '禁忌：通常含 35% 以上酒精，誤喝易酒精中毒','Toxic: standard extracts are ~35% ethanol (alcohol)',
+    '烘焙桌上敞開的小瓶香草精務必蓋緊，貓狗舔幾口即具高酒精風險。','Standard vanilla extract contains as much alcohol as hard liquor.',
+    '嘔吐、嗜睡、步態搖晃、低體溫、呼吸緩慢。','Vomiting, lethargy, staggering, hypothermia, slow breathing.',222],
+  ['msg-curry','seasoning','味精 / 咖哩粉 / 八角五香','MSG, Curry & Star Anise','味精鸡粉咖喱粉八角五香粉花椒','T','T',
+    '禁忌：高鈉、重香料，咖哩常含洋蔥粉與大蒜','Unsafe: heavy salt/spices; curry mixes pack onion & garlic',
+    '咖哩飯、滷味包與烤肉五香粉對貓狗胃腸極度刺激且高風險含蔥蒜毒性。','Japanese/Indian curry cubes routinely contain onion/garlic powder plus high salt.',
+    '嘔吐、腹瀉、流口水、貧血風險或口渴。','Vomiting, diarrhea, drooling, anemia risk, thirst.',223],
+
+  // ═══ PLANTS & HOUSEHOLD OILS (16) ═══
+  ['lily-true','plant','百合花（鐵炮／亞洲／香水百合）','True Lily (Lilium / Daylily)','百合花铁炮百合香水百合萱草金针花百合花粉','C','E',
+    '對貓極致致命！連花粉與花瓶水都致急性腎衰竭','FATAL to cats! Even pollen or vase water destroys kidneys',
+    '養貓家庭嚴禁出現任何百合與金針花（日萱）！貓只沾到花粉舔毛即可能在 24–72 小時內腎衰竭致死，狗僅輕微腸胃不適。','Strictly ban true lilies & daylilies from cat homes! Rush to vet immediately if exposed. Dogs: mild GI only.',
+    '貓：流口水、嘔吐、嗜睡、厭食、無尿（急性腎衰竭）；狗：輕微嘔吐。','Cats: drooling, vomiting, lethargy, anorexia, fatal kidney failure. Dogs: mild GI upset.',1],
+  ['sago-palm','plant','蘇鐵 / 鐵樹','Sago Palm (Cycad)','苏铁铁树凤尾蕉铁树种子','E','E',
+    '對貓狗皆極致致命！僅 1–2 顆種子即可致肝衰竭','FATAL to both! 1–2 seeds can cause acute liver failure',
+    '庭院與公園常見觀葉蘇鐵，全株（尤其種子）含劇毒蘇鐵苷，死亡率極高，請立即急診。','Every part is severely toxic, especially the seeds. Immediate ER treatment is critical.',
+    '嘔吐（可能帶血）、腹瀉、黃疸、凝血異常、抽搐、肝衰竭。','Bloody vomiting, diarrhea, jaundice, bruising, seizures, liver failure.',224],
+  ['pothos','plant','黃金葛 / 綠蘿','Pothos (Devil’s Ivy)','黄金葛绿萝魔鬼藤','T','T',
+    '禁忌：含不溶性草酸鈣針晶，咀嚼劇痛腫脹','Toxic: insoluble calcium oxalate crystals burn mouth',
+    '台灣居家超常見垂吊植物！請掛高到貓咪無法跳咬的高度，誤啃極痛但罕見致命。','Very common houseplant; hang well out of reach of curious chewers.',
+    '瞬間流口水、口腔嘴唇紅腫灼熱、抓嘴、吞嚥困難、嘔吐。','Intense drooling, oral swelling/burning, pawing at mouth, vomiting.',225],
+  ['monstera','plant','龜背芋 / 蔓綠絨','Monstera & Philodendron','龟背芋电信兰蔓绿绒春羽','T','T',
+    '禁忌：與黃金葛同屬天南星科，咬食劇烈刺痛','Toxic: insoluble calcium oxalates irritate mouth & throat',
+    '葉片與汁液沾到嘴唇眼睛會灼熱紅腫，養寵居家若偏好觀葉植物請改選波士頓腎蕨或竹芋。','Swap for pet-safe Boston fern or calathea if pets chew leaves.',
+    '流口水、口腔舌頭腫痛、嘔吐、吞嚥困難。','Drooling, oral pain/swelling, vomiting, trouble swallowing.',226],
+  ['peace-lily','plant','白掌 / 白鶴芋','Peace Lily (Spathiphyllum)','白掌白鹤芋和平百合','T','T',
+    '禁忌（口腔腫痛）：與真百合不同，通常不致腎衰竭','Toxic (oral/GI irritant)—distinct from fatal true lilies',
+    '雖叫「百合（Peace Lily）」，但它屬天南星科，造成口腔劇痛嘔吐，而非真百合那種貓致命腎衰竭！仍須避免啃咬。','Not a true Lilium; still causes painful oral irritation, drooling, and vomiting.',
+    '口腔灼熱腫脹、大量流口水、嘔吐、食慾不振。','Oral burning/swelling, heavy drooling, vomiting, anorexia.',227],
+  ['poinsettia','plant','聖誕紅 / 一品紅','Poinsettia','圣诞红一品红圣诞花','C','C',
+    '輕中度刺激（非傳說中致命劇毒），仍需避免','Mild-to-moderate irritant (mythically exaggerated, still avoid)',
+    '白色乳汁會刺激口腔與皮膚造成嘔吐與流口水，多半不危及生命，但仍請放高遠離。','Sap causes mild GI/mouth/skin irritation; rarely dangerous compared to lilies.',
+    '流口水、輕微嘔吐、腹瀉或嘴唇紅癢。','Drooling, mild vomiting, diarrhea, lip irritation.',228],
+  ['aloe-plant','plant','蘆薈（整株／綠皮乳汁）','Aloe Vera Plant','芦荟芦荟胶库拉索芦荟','T','T',
+    '禁忌：綠皮下蘆薈素（皂苷）會致嚴重嘔吐腹瀉','Toxic: aloin/saponins in outer leaf cause GI upset',
+    '市售去皮純透明凝膠外用雖溫和，但啃咬陽台整株蘆薈會導致劇烈拉肚子與脫水。','Keep potted aloe out of reach; inner gel lacks toxins, but green leaf latex is toxic.',
+    '劇烈嘔吐、水瀉、嗜睡、顫抖、尿液顏色改變。','Vomiting, diarrhea, lethargy, tremors, urine color change.',229],
+  ['tulip-daffodil','plant','鬱金香 / 水仙 / 風信子','Tulip, Daffodil & Hyacinth','郁金香洋水仙风信子球根','E','E',
+    '劇毒：球根毒性最高，可致心律不整與抽搐','Severe toxin: bulbs hold highest concentration of toxins',
+    '花藝與春節水耕盆栽非常危險，就連浸泡過水仙的水也可能引起中毒不適。','Keep flower bulbs and water dishes strictly inaccessible to pets.',
+    '大量流口水、劇烈嘔吐腹瀉、呼吸急促、心跳異常、抽搐。','Severe drooling, vomiting, diarrhea, arrhythmias, tremors, seizures.',230],
+  ['azalea','plant','杜鵑花 / 夾竹桃','Azalea & Oleander','杜鹃花夹竹桃羊踯躅','E','E',
+    '極度致命：微量葉片即可誘發心臟停止與休克','FATAL heart toxin: tiny bites cause arrhythmias/collapse',
+    '校園與路邊常見行道樹花卉！散步時嚴禁寵物咬食杜鵑、夾竹桃的葉片、花朵或枝條。','Common landscaping shrubs with lethal cardiac toxins—zero chewing allowed.',
+    '嘔吐、腹瀉、流口水、虛弱、低血壓、心律不整、昏迷。','Vomiting, diarrhea, drooling, weakness, fatal arrhythmias, coma.',231],
+  ['snake-plant','plant','虎尾蘭 / 黃金虎尾蘭','Snake Plant (Sansevieria)','虎尾兰千岁兰虎皮兰','T','T',
+    '禁忌：含皂苷成分，啃食引起流口水嘔吐腹瀉','Toxic: saponins cause nausea, vomiting & diarrhea',
+    '雖是極佳淨化室內植物，但對貓狗仍具腸胃毒性，建議放在寵物碰不到的窗台或高架。','Easy houseplant, but toxic if chewed. Keep on high shelves.',
+    '噁心、嘔吐、腹瀉、大量流口水、精神不佳。','Nausea, vomiting, diarrhea, drooling, lethargy.',232],
+  ['jade-plant','plant','玉樹 / 發財樹（多肉）','Jade Plant (Crassula)','玉树燕子掌厚叶树多肉发财树','T','T',
+    '禁忌：誤食恐引起嘔吐、虛弱與心跳變慢','Toxic: causes vomiting, lethargy & slow heart rate',
+    '許多多肉植物看似無害但玉樹具毒性；多肉安全替代品可選石蓮花（擬石蓮屬）。','Check each succulent’s exact Latin name—many Crassula species are toxic.',
+    '嘔吐、抑鬱、運動失調、心跳遲緩。','Vomiting, depression, ataxia, slowed heart rate.',233],
+  ['chrysanthemum','plant','菊花 / 萬壽菊','Chrysanthemum','菊花万寿菊白菊黄菊','T','T',
+    '禁忌：含除蟲菊素等物質，造成嘔吐與抽搐','Toxic: pyrethrins and sesquiterpenes upset GI & CNS',
+    '祭拜或插花用菊花務必放在寵物咬不到的位置，並防止飲用花瓶水。','Common bouquet flower; keep out of reach including vase water.',
+    '流口水、嘔吐、腹瀉、皮膚炎、步伐不穩。','Drooling, vomiting, diarrhea, skin irritation, incoordination.',234],
+  ['lavender','plant','薰衣草','Lavender','薰衣草薰衣草精油','T','T',
+    '禁忌：含芳樟醇，高濃縮薰衣草精油更危險','Toxic: linalool irritates stomach and liver (oils worse)',
+    '雖部分產品主打舒緩，但貓缺乏代謝酵素，絕對不可直接塗抹精油或強迫薰香。','Avoid topical oils or heavy diffusing around cats and small dogs.',
+    '噁心、嘔吐、食慾不振、嗜睡。','Nausea, vomiting, loss of appetite, lethargy.',235],
+  ['essential-oils','plant','茶樹精油 / 薄荷 / 尤加利精油','Essential Oils (Tea Tree, etc.)','茶树精油精油尤加利薄荷芳疗扩香','T','E',
+    '對貓極度危險！缺代謝酵素恐致肝衰竭與顫抖','Severe hazard for cats! Causes liver failure & neuro toxicity',
+    '茶樹、薄荷、尤加利、柑橘、冬青與松針精油切勿滴在貓狗身上、水氧機全天密閉薰香，或放置可舔舐處。','Cats lack glucuronyl transferase to clear oils—never apply topically or diffuse in closed rooms.',
+    '流口水、無力搖晃、顫抖、低體溫、呼吸困難、肝損傷。','Drooling, ataxia, tremors, hypothermia, breathing distress, liver damage.',236],
+  ['catnip-grass','plant','貓草 / 貓薄荷 / 小麥草','Catnip & Wheatgrass','猫草猫薄荷小麦草大麦草','S','S',
+    '安心安全：天然助化毛與舒緩，狗亦可少量咬','Safe & pet-friendly: aids hairballs and enrichment',
+    '新鮮小麥草可幫助貓吐毛球；貓薄荷僅約半數以上貓有愉快反應，過度興奮可暫時收起。','Safe fresh grass for grazing; avoid potting fertilizers or pesticides.',
+    '偶爾吃草後會吐出毛球或草葉屬常見現象；過量可能軟便。','Occasional hairball vomiting after grazing; excess loosens stool.',237],
+  ['rose','plant','玫瑰（無刺無農藥花瓣）','Rose (Thornless, Organic)','玫瑰花瓣红玫瑰白玫瑰','S','S',
+    '花瓣本身無毒安心；留意尖刺與花店保鮮劑','Non-toxic petals; beware sharp thorns & florist sprays',
+    '節慶花束常噴灑保鮮劑與農藥，且勿與混搭在花束裡的「百合」或「尤加利」混淆！','Only non-sprayed roses; double-check mixed bouquets never hide true lilies!',
+    '誤咬尖刺恐刮傷口腔與牙齦；農藥會引發嘔吐。','Thorns puncture mouths; pesticides upset digestion.',238],
+
+  // ═══ EXTRA DAILY FAVORITES (2 to hit exactly 240+) ═══
+  ['kibble-treats-check','veg','毛豆仁（與蠶豆區分）','Fava Beans (Broad Beans)','蚕豆胡豆蚕豆酥','T','T',
+    '禁忌：含毒素恐致溶血風險，炸蠶豆酥超高鈉','Toxic risk: fava beans & salty fried broad beans unsafe',
+    '台灣零食「蠶豆酥」高油高鹽又含蒜粉與蠶豆成分，請與原味無鹽「毛豆」嚴格區分！','Do not confuse toxic broad beans (fava) or salty snack puffs with plain edamame.',
+    '嘔吐、腹瀉、虛弱、貧血風險。','Vomiting, diarrhea, lethargy, anemia risk.',239],
+  ['lucky-bamboo','plant','開運竹 / 富貴竹','Lucky Bamboo (Dracaena)','开运竹富贵竹巴西铁树','T','T',
+    '禁忌：屬龍血樹屬，啃食造成流口水嘔吐與無力','Toxic: Dracaena saponins cause vomiting & weakness',
+    '辦公室與神明桌常見水耕開運竹，貓常愛咬葉片，請務必改置寵物無法跳達之處。','Popular indoor plant; cats love chewing its long leaves—keep out of reach.',
+    '嘔吐（有時帶血）、食慾不振、抑鬱、瞳孔放大（貓）。','Vomiting (sometimes blood), anorexia, depression, dilated pupils in cats.',240]
+];
+
+const STATUS_META = Object.freeze({
+  S: { code: 'safe', rank: 3 },
+  C: { code: 'caution', rank: 2 },
+  T: { code: 'toxic', rank: 1 },
+  E: { code: 'toxic', sev: 2, rank: 0 }
+});
+
+const PET_FOODS = Object.freeze(PET_FOODS_RAW.map((row, idx) => {
+  const [id, cat, zh, en, alias, dogCode, catCode, zhSum, enSum, zhTip, enTip, zhSym, enSym, pop] = row;
+  const dm = STATUS_META[dogCode];
+  const cm = STATUS_META[catCode];
+  return Object.freeze({
+    id,
+    cat,
+    zh,
+    en,
+    alias,
+    dog: Object.freeze({ s: dm.code, sev: dm.sev || 1, rank: dm.rank }),
+    catS: Object.freeze({ s: cm.code, sev: cm.sev || 1, rank: cm.rank }),
+    zhSum,
+    enSum,
+    zhTip,
+    enTip,
+    zhSym,
+    enSym,
+    pop: pop || (500 + idx)
+  });
+}));
+
+if (typeof module !== 'undefined') module.exports = { FOOD_CATEGORIES, PET_FOODS };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_KEY = 'pet-toxic-check.language';
+const SAVED_KEY = 'pet-toxic-check.saved';
+const QUICK_IDS = ['grapes-raisins', 'chocolate-dark', 'onion', 'xylitol-gum', 'lily-true', 'apple'];
+const ICON_PATHS = {
+  safe: '<circle cx="12" cy="12" r="9"/><path d="m8.2 12.2 2.6 2.6 5.2-5.4"/>',
+  caution: '<path d="M12 3.2 2.8 19.6h18.4L12 3.2Z"/><path d="M12 9.4v4.6"/><circle cx="12" cy="16.8" r="0.7" fill="currentColor"/>',
+  toxic: '<circle cx="12" cy="12" r="9"/><path d="m8.8 8.8 6.4 6.4M15.2 8.8l-6.4 6.4"/>',
+  dog: '<path d="M7 10 4.5 7.5 3.5 11l2.5 2"/><path d="M17 10 19.5 7.5 20.5 11l-2.5 2"/><circle cx="12" cy="12" r="5.5"/><circle cx="10.2" cy="11.2" r="0.6" fill="currentColor"/><circle cx="13.8" cy="11.2" r="0.6" fill="currentColor"/><path d="M10.7 14.3h2.6l-1.3 1.2Z" fill="currentColor"/>',
+  cat: '<path d="M6.8 10.2 6.2 4.8l4.1 2.7h3.4l4.1-2.7-.6 5.4"/><circle cx="12" cy="13.2" r="5.4"/><circle cx="10.2" cy="12.4" r="0.6" fill="currentColor"/><circle cx="13.8" cy="12.4" r="0.6" fill="currentColor"/><path d="M11 15h2l-1 1Z" fill="currentColor"/>',
+  star: '<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.2-4.1 5.8-.8L12 3.6Z"/>'
+};
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function makeSvg(name, size = 14, filled = false) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const inner = ICON_PATHS[name] || '';
+  const tpl = document.createElementNS(SVG_NS, 'g');
+  // Static built-in SVG path strings only (no user data).
+  tpl.innerHTML = inner;
+  svg.append(tpl);
+  return svg;
+}
+
+const VALID_IDS = new Set(PET_FOODS.map(f => f.id));
+const FOOD_BY_ID = new Map(PET_FOODS.map(f => [f.id, f]));
+const CAT_BY_ID = new Map(FOOD_CATEGORIES.map(c => [c.id, c]));
+
+const state = {
+  langChoice: null,
+  query: '',
+  species: 'all', // 'all' | 'dog' | 'cat'
+  status: 'all',  // 'all' | 'toxic' | 'caution' | 'safe' | 'saved'
+  cat: 'all',
+  saved: new Set(),
+  activeFoodId: null
+};
+
+const languageSelect = el('language');
+const helpDialog = el('helpDialog');
+const detailDialog = el('detailDialog');
+const emergencyDialog = el('emergencyDialog');
+const searchInput = el('search');
+const clearSearchBtn = el('clearSearch');
+const foodList = el('foodList');
+const emptyState = el('emptyState');
+const toast = el('toast');
+let toastTimer = 0;
+
+function loadSaved() {
+  const out = new Set();
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    if (!raw) return out;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      for (const id of parsed) {
+        if (typeof id === 'string' && VALID_IDS.has(id)) out.add(id);
+      }
+    }
+  } catch {}
+  return out;
+}
+
+function persistSaved() {
+  try {
+    localStorage.setItem(SAVED_KEY, JSON.stringify([...state.saved]));
+  } catch {}
+}
+
+function currentLang() {
+  return state.langChoice || detectLanguage(navigator.languages, navigator.language);
+}
+function isZh(code = currentLang()) {
+  return code === 'zh-TW';
+}
+function t(key, vars) {
+  const dict = messages[currentLang()] || messages.en;
+  let str = dict[key] ?? messages.en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{${k}}`, String(v));
+  }
+  return str;
+}
+
+function showToast(message, durationMs = 1800) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.textContent = String(message ?? '');
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function primaryName(food, code = currentLang()) {
+  return isZh(code) ? food.zh : food.en;
+}
+function secondaryName(food, code = currentLang()) {
+  return isZh(code) ? food.en : food.zh;
+}
+function foodSummary(food, code = currentLang()) {
+  return isZh(code) ? food.zhSum : food.enSum;
+}
+function foodTip(food, code = currentLang()) {
+  return isZh(code) ? food.zhTip : food.enTip;
+}
+function foodSym(food, code = currentLang()) {
+  return isZh(code) ? food.zhSym : food.enSym;
+}
+function categoryName(catId, code = currentLang()) {
+  const c = CAT_BY_ID.get(catId);
+  return c ? (isZh(code) ? c.zh : c.en) : catId;
+}
+function statusText(entry) {
+  if (entry.s === 'safe') return t('statusSafe');
+  if (entry.s === 'caution') return t('statusCaution');
+  return entry.sev === 2 ? t('statusEmergency') : t('statusToxic');
+}
+
+function itemMatchesSpeciesStatus(food, species, statusFilter) {
+  if (statusFilter === 'all') return true;
+  if (statusFilter === 'saved') return state.saved.has(food.id);
+  if (species === 'dog') return food.dog.s === statusFilter;
+  if (species === 'cat') return food.catS.s === statusFilter;
+  if (statusFilter === 'toxic') return food.dog.s === 'toxic' || food.catS.s === 'toxic';
+  if (statusFilter === 'caution') return food.dog.s === 'caution' || food.catS.s === 'caution';
+  return food.dog.s === 'safe' && food.catS.s === 'safe';
+}
+
+function normalizeQuery(str) {
+  return String(str || '').trim().toLowerCase().normalize('NFKC');
+}
+
+function matchesSearch(food, q) {
+  if (!q) return true;
+  const hay = [
+    food.zh, food.en, food.alias, food.zhSum, food.enSum,
+    food.zhTip, food.enTip, food.zhSym, food.enSym,
+    categoryName(food.cat, 'zh-TW'), categoryName(food.cat, 'en')
+  ].join(' ').toLowerCase().normalize('NFKC');
+  return q.split(/\s+/).every(tok => hay.includes(tok));
+}
+
+function filteredBase() {
+  const q = normalizeQuery(state.query);
+  return PET_FOODS.filter(food => {
+    if (state.cat !== 'all' && food.cat !== state.cat) return false;
+    return matchesSearch(food, q);
+  });
+}
+
+function sortFoods(list) {
+  return [...list].sort((a, b) => {
+    if (state.species === 'dog') {
+      if (a.pop !== b.pop && (a.pop <= 30 || b.pop <= 30)) return a.pop - b.pop;
+      return a.dog.rank - b.dog.rank || a.pop - b.pop;
+    }
+    if (state.species === 'cat') {
+      if (a.pop !== b.pop && (a.pop <= 30 || b.pop <= 30)) return a.pop - b.pop;
+      return a.catS.rank - b.catS.rank || a.pop - b.pop;
+    }
+    return a.pop - b.pop;
+  });
+}
+
+function renderQuickChips() {
+  const wrap = el('quickWrap');
+  const box = el('quickChips');
+  const show = !state.query.trim();
+  wrap.hidden = !show;
+  if (!show) return;
+  box.replaceChildren();
+  for (const id of QUICK_IDS) {
+    const food = FOOD_BY_ID.get(id);
+    if (!food) continue;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-quick';
+    const shortLabel = primaryName(food).split(/\s*[\/（(]/)[0].trim();
+    btn.textContent = shortLabel;
+    btn.onclick = () => {
+      state.query = shortLabel;
+      state.status = 'all';
+      state.cat = 'all';
+      searchInput.value = state.query;
+      syncUrlQuery();
+      renderAll();
+    };
+    box.append(btn);
+  }
+}
+
+function renderSpeciesTabs() {
+  const box = el('speciesTabs');
+  box.replaceChildren();
+  const options = [
+    { id: 'all', label: t('speciesAll'), icon: null },
+    { id: 'dog', label: t('speciesDog'), icon: 'dog' },
+    { id: 'cat', label: t('speciesCat'), icon: 'cat' }
+  ];
+  for (const opt of options) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'seg-btn';
+    btn.setAttribute('aria-pressed', String(state.species === opt.id));
+    if (opt.icon) btn.append(makeSvg(opt.icon, 15));
+    const span = document.createElement('span');
+    span.textContent = opt.label;
+    btn.append(span);
+    btn.onclick = () => {
+      state.species = opt.id;
+      renderAll();
+    };
+    box.append(btn);
+  }
+}
+
+function renderStatusTabs(baseList) {
+  const box = el('statusTabs');
+  box.replaceChildren();
+  const defs = [
+    { id: 'all', label: t('statusAll'), dot: null },
+    { id: 'toxic', label: t('statusToxic'), dot: 'dot-toxic' },
+    { id: 'caution', label: t('statusCaution'), dot: 'dot-caution' },
+    { id: 'safe', label: t('statusSafe'), dot: 'dot-safe' },
+    { id: 'saved', label: t('statusSaved'), dot: null }
+  ];
+  for (const def of defs) {
+    const count = baseList.filter(f => itemMatchesSpeciesStatus(f, state.species, def.id)).length;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'status-chip';
+    btn.dataset.status = def.id;
+    btn.setAttribute('aria-pressed', String(state.status === def.id));
+    if (def.dot) {
+      const dot = document.createElement('span');
+      dot.className = 'dot ' + def.dot;
+      dot.setAttribute('aria-hidden', 'true');
+      btn.append(dot);
+    }
+    const label = document.createElement('span');
+    label.textContent = def.label;
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = String(count);
+    btn.append(label, num);
+    btn.onclick = () => {
+      state.status = def.id;
+      renderAll();
+    };
+    box.append(btn);
+  }
+}
+
+function renderCategoryTabs() {
+  const box = el('categoryTabs');
+  box.replaceChildren();
+  for (const c of FOOD_CATEGORIES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cat-chip';
+    btn.setAttribute('aria-pressed', String(state.cat === c.id));
+    btn.textContent = isZh() ? c.zh : c.en;
+    btn.onclick = () => {
+      state.cat = c.id;
+      renderAll();
+    };
+    box.append(btn);
+  }
+}
+
+function makeBadge(speciesKey, entry) {
+  const span = document.createElement('span');
+  const isEmergency = entry.s === 'toxic' && entry.sev === 2;
+  span.className = `badge badge-${entry.s}` + (isEmergency ? ' badge-emergency' : '');
+  span.append(makeSvg(entry.s, 13));
+  const label = document.createElement('span');
+  label.textContent = `${t(speciesKey)} · ${statusText(entry)}`;
+  span.append(label);
+  return span;
+}
+
+function renderFoodList(list) {
+  foodList.replaceChildren();
+  el('resultCount').textContent = t('countLabel', { n: list.length });
+  clearSearchBtn.hidden = !state.query;
+
+  if (!list.length) {
+    emptyState.hidden = false;
+    if (state.status === 'saved' && !state.saved.size) {
+      el('emptyTitle').textContent = t('savedEmpty');
+      el('emptyHint').textContent = '';
+    } else {
+      el('emptyTitle').textContent = t('noResults');
+      el('emptyHint').textContent = t('noResultsHint');
+    }
+    return;
+  }
+  emptyState.hidden = true;
+
+  const frag = document.createDocumentFragment();
+  for (const food of list) {
+    const card = document.createElement('article');
+    const emergency = (state.species !== 'cat' && food.dog.sev === 2) ||
+                      (state.species !== 'dog' && food.catS.sev === 2);
+    card.className = 'food-card' + (emergency ? ' card-emergency' : '');
+
+    const mainBtn = document.createElement('button');
+    mainBtn.type = 'button';
+    mainBtn.className = 'food-card-main';
+    mainBtn.onclick = () => openDetail(food.id);
+
+    const top = document.createElement('div');
+    top.className = 'card-top';
+    const title = document.createElement('strong');
+    title.className = 'food-name';
+    title.textContent = primaryName(food);
+    const alt = document.createElement('span');
+    alt.className = 'food-alt';
+    alt.textContent = `${secondaryName(food)} · ${categoryName(food.cat)}`;
+    top.append(title, alt);
+
+    const badges = document.createElement('div');
+    badges.className = 'badges';
+    if (state.species === 'dog') {
+      badges.append(makeBadge('dogLabel', food.dog), makeBadge('catLabel', food.catS));
+    } else if (state.species === 'cat') {
+      badges.append(makeBadge('catLabel', food.catS), makeBadge('dogLabel', food.dog));
+    } else {
+      badges.append(makeBadge('dogLabel', food.dog), makeBadge('catLabel', food.catS));
+    }
+
+    const sum = document.createElement('p');
+    sum.className = 'food-summary';
+    sum.textContent = foodSummary(food);
+
+    mainBtn.append(top, badges, sum);
+
+    const fav = document.createElement('button');
+    fav.type = 'button';
+    fav.className = 'fav-btn';
+    const isSaved = state.saved.has(food.id);
+    fav.setAttribute('aria-pressed', String(isSaved));
+    fav.setAttribute('aria-label', `${isSaved ? t('favRemove') : t('favAdd')}: ${primaryName(food)}`);
+    fav.append(makeSvg('star', 18, isSaved));
+    fav.onclick = () => toggleSave(food.id);
+
+    card.append(mainBtn, fav);
+    frag.append(card);
+  }
+  foodList.append(frag);
+}
+
+function toggleSave(id) {
+  if (!VALID_IDS.has(id)) return;
+  if (state.saved.has(id)) state.saved.delete(id);
+  else state.saved.add(id);
+  persistSaved();
+  renderAll();
+  if (state.activeFoodId === id && detailDialog.open) renderDetail(FOOD_BY_ID.get(id));
+}
+
+function verdictCard(speciesKey, iconName, entry) {
+  const box = document.createElement('div');
+  box.className = `verdict-box verdict-${entry.s}`;
+  const sp = document.createElement('div');
+  sp.className = 'verdict-species';
+  sp.append(makeSvg(iconName, 16));
+  const spText = document.createElement('span');
+  spText.textContent = t(speciesKey);
+  sp.append(spText);
+  const lb = document.createElement('div');
+  lb.className = 'verdict-label';
+  lb.append(makeSvg(entry.s, 17));
+  const lbText = document.createElement('span');
+  lbText.textContent = statusText(entry);
+  lb.append(lbText);
+  box.append(sp, lb);
+  return box;
+}
+
+function renderDetail(food) {
+  if (!food) return;
+  el('detailCat').textContent = categoryName(food.cat);
+  el('detailTitle').textContent = primaryName(food);
+  el('detailSub').textContent = secondaryName(food);
+  el('detailSummary').textContent = foodSummary(food);
+  el('detailTip').textContent = foodTip(food);
+
+  const verdicts = el('detailVerdicts');
+  verdicts.replaceChildren(
+    verdictCard('dogLabel', 'dog', food.dog),
+    verdictCard('catLabel', 'cat', food.catS)
+  );
+
+  const sym = foodSym(food);
+  el('detailSymBlock').hidden = !sym;
+  el('detailSym').textContent = sym;
+
+  const isRisky = food.dog.s === 'toxic' || food.catS.s === 'toxic';
+  el('detailEmergencyBtn').hidden = !isRisky;
+
+  const saveBtn = el('detailSaveBtn');
+  const saved = state.saved.has(food.id);
+  saveBtn.replaceChildren(makeSvg('star', 16, saved));
+  const st = document.createElement('span');
+  st.textContent = saved ? t('savedBtn') : t('saveBtn');
+  saveBtn.append(st);
+  saveBtn.classList.toggle('is-saved', saved);
+}
+
+function openDetail(id) {
+  const food = FOOD_BY_ID.get(id);
+  if (!food) return;
+  state.activeFoodId = id;
+  renderDetail(food);
+  if (!detailDialog.open) detailDialog.showModal();
+}
+
+function buildFoodText(food) {
+  const dogLabel = `${t('dogLabel')}: ${statusText(food.dog)}`;
+  const catLabel = `${t('catLabel')}: ${statusText(food.catS)}`;
+  const lines = [
+    `${primaryName(food)} (${secondaryName(food)})`,
+    `${dogLabel} | ${catLabel}`,
+    foodSummary(food),
+    `${t('detailTipTitle')}: ${foodTip(food)}`
+  ];
+  const sym = foodSym(food);
+  if (sym) lines.push(`${t('detailSymTitle')}: ${sym}`);
+  return lines.join('\n');
+}
+
+function fallbackCopy(text) {
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+async function copyText(text, successMsg) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+      return;
+    }
+  } catch {}
+  showToast(fallbackCopy(text) ? successMsg : t('copyFailed'));
+}
+
+async function shareFood(food) {
+  const text = buildFoodText(food);
+  let url = '';
+  if (location.protocol !== 'file:') {
+    const u = new URL(location.href);
+    u.searchParams.set('q', food.en.split(' (')[0].split(' / ')[0]);
+    url = u.href;
+  }
+  try {
+    if (typeof navigator.share === 'function') {
+      await navigator.share({ title: `${t('shareTitle')} · ${primaryName(food)}`, text, ...(url ? { url } : {}) });
+      return;
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+  }
+  await copyText(url ? `${text}\n${url}` : text, url ? t('shared') : t('copied'));
+}
+
+function syncUrlQuery() {
+  if (location.protocol === 'file:') return;
+  try {
+    const url = new URL(location.href);
+    if (state.query.trim()) url.searchParams.set('q', state.query.trim());
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  } catch {}
+}
+
+function exportBackup() {
+  const payload = {
+    app: 'pet-toxic-check',
+    version: RELEASE,
+    exportedAt: new Date().toISOString(),
+    savedIds: [...state.saved]
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const day = payload.exportedAt.slice(0, 10);
+  const blobUrl = URL.createObjectURL(blob);
+  a.setAttribute('href', blobUrl);
+  a.download = `pet-safe-foods-saved-${day}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+  el('backupStatus').textContent = t('exportDone');
+  showToast(t('exportDone'));
+}
+
+async function importBackup(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const ids = Array.isArray(data?.savedIds) ? data.savedIds : Array.isArray(data) ? data : null;
+    if (!ids) throw Error('Invalid schema');
+    let added = 0;
+    for (const id of ids) {
+      if (typeof id === 'string' && VALID_IDS.has(id)) {
+        state.saved.add(id);
+        added++;
+      }
+    }
+    persistSaved();
+    renderAll();
+    const msg = t('importDone', { n: added });
+    el('backupStatus').textContent = msg;
+    showToast(msg);
+  } catch {
+    el('backupStatus').textContent = t('importFailed');
+    showToast(t('importFailed'));
+  } finally {
+    el('importJsonFile').value = '';
+  }
+}
+
+function clearSaved() {
+  if (!state.saved.size) {
+    el('backupStatus').textContent = t('savedEmpty');
+    return;
+  }
+  const ok = window.confirm(t('clearSavedConfirm', { n: state.saved.size }));
+  if (!ok) return;
+  state.saved.clear();
+  persistSaved();
+  renderAll();
+  el('backupStatus').textContent = t('clearSavedDone');
+  showToast(t('clearSavedDone'));
+}
+
+function renderAll() {
+  renderQuickChips();
+  renderSpeciesTabs();
+  const base = filteredBase();
+  renderStatusTabs(base);
+  renderCategoryTabs();
+  const shown = sortFoods(base.filter(f => itemMatchesSpeciesStatus(f, state.species, state.status)));
+  renderFoodList(shown);
+}
+
+function translate() {
+  const code = currentLang();
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('appTitle');
+  languageSelect.options[0].textContent = t('auto');
+  languageSelect.value = state.langChoice || 'auto';
+  el('language').setAttribute('aria-label', t('language'));
+  el('help').setAttribute('aria-label', t('help'));
+  for (const closeId of ['close', 'closeDetail', 'closeEmergency']) {
+    el(closeId).setAttribute('aria-label', t('close'));
+  }
+  searchInput.placeholder = t('searchPlaceholder');
+  searchInput.setAttribute('aria-label', t('searchLabel'));
+  clearSearchBtn.setAttribute('aria-label', t('clearSearch'));
+  el('speciesTabs').setAttribute('aria-label', t('speciesLabel'));
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = t(node.dataset.text);
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const params = new URLSearchParams({ app: 'pet-toxic-check', v: RELEASE, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderAll();
+  if (detailDialog.open && state.activeFoodId) renderDetail(FOOD_BY_ID.get(state.activeFoodId));
+}
+
+function closeOnBackdrop(dlg) {
+  dlg.addEventListener('click', ev => {
+    if (ev.target === dlg) dlg.close();
+  });
+}
+
+// Init
+el('version').textContent = RELEASE + ' · Beta';
+state.saved = loadSaved();
+const initParams = new URLSearchParams(location.search);
+state.langChoice = matchLanguage(initParams.get('lang'));
+try { state.langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+const initQ = initParams.get('q');
+if (initQ) {
+  state.query = initQ;
+  searchInput.value = initQ;
+}
+
+languageSelect.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) languageSelect.add(new Option(text.name, code));
+languageSelect.onchange = () => {
+  state.langChoice = matchLanguage(languageSelect.value);
+  try {
+    if (state.langChoice) localStorage.setItem(LANG_KEY, state.langChoice);
+    else localStorage.removeItem(LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!state.langChoice) translate(); });
+
+searchInput.addEventListener('input', () => {
+  state.query = searchInput.value;
+  syncUrlQuery();
+  renderAll();
+});
+clearSearchBtn.onclick = () => {
+  state.query = '';
+  searchInput.value = '';
+  syncUrlQuery();
+  renderAll();
+  searchInput.focus();
+};
+el('resetFilters').onclick = () => {
+  state.query = '';
+  state.species = 'all';
+  state.status = 'all';
+  state.cat = 'all';
+  searchInput.value = '';
+  syncUrlQuery();
+  renderAll();
+};
+
+el('help').onclick = () => helpDialog.showModal();
+el('openInstallHint').onclick = () => {
+  helpDialog.showModal();
+  el('backupSection')?.scrollIntoView({ block: 'start' });
+};
+el('emergencyBtn').onclick = () => emergencyDialog.showModal();
+el('detailEmergencyBtn').onclick = () => {
+  detailDialog.close();
+  emergencyDialog.showModal();
+};
+el('detailSaveBtn').onclick = () => {
+  if (state.activeFoodId) toggleSave(state.activeFoodId);
+};
+el('detailCopyBtn').onclick = () => {
+  const food = FOOD_BY_ID.get(state.activeFoodId);
+  if (food) copyText(buildFoodText(food), t('copied'));
+};
+el('detailShareBtn').onclick = () => {
+  const food = FOOD_BY_ID.get(state.activeFoodId);
+  if (food) shareFood(food);
+};
+el('exportJson').onclick = exportBackup;
+el('importJsonBtn').onclick = () => el('importJsonFile').click();
+el('importJsonFile').onchange = ev => importBackup(ev.target.files?.[0]);
+el('clearSaved').onclick = clearSaved;
+
+for (const d of [helpDialog, detailDialog, emergencyDialog]) closeOnBackdrop(d);
+
+document.addEventListener('keydown', ev => {
+  if (ev.key === '/' && document.activeElement !== searchInput && !document.querySelector('dialog[open]')) {
+    ev.preventDefault();
+    searchInput.focus();
+  }
+});
+
+translate();
+</script>
+</body>
+</html>
