@@ -80,3 +80,9 @@ node tools/stability-smoke.mjs pet-toxic-check
 - **正式網址**：https://peterkuo.github.io/pet-toxic-check/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs pet-toxic-check --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 P0/P1 修繕（v002 · Beta，2026-12-27）
+- **解除卡片與收藏星號巢狀按鈕重疊**：`.fav-btn` 由 `position: absolute` 覆疊改為 flex 並列獨立區塊（`44×44px`），零重疊（`smallCount` 由 267 降至 24）。
+- **緊湊化手機首屏篩選區**：將 `<select id="language">` 移入 `#helpDialog` 頂部（`hdrH=44px`），手機端 `.quick-chips`／`.status-tabs`／`.category-tabs` 改為單行橫向滑動，大幅減少首屏篩選佔比。
+- **移除原生對話框與補齊 R105／R110／R053／R168／R095**：`style.css` 新增全域 `[hidden] { display: none !important; }`；`app.js` `clearSaved()` 原生 `window.confirm()` 改為 `<dialog id="confirmDialog">`、`t()` fallback 改 `''`、快捷鍵 `/` 改以明確對話框陣列檢查；`#helpDialog` 移至首位、底部補 `#moreApps`（18 語系 `locales.js` 與 `tools/verify.mjs`／`tools/history.mjs` 精確白名單同步）、頂端補 `#helpShareBtn`（`data-role="share"`）且 `#detailShareBtn` 補 `data-role="share"`。
+- **驗收**：`verify.mjs` 20/20、`stability-lint` 0 error / 0 warn、`stability-smoke` 8/8 gates；已封存 `history/v001.html`。

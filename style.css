@@ -36,6 +36,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { background: var(--bg); color: var(--ink); }
 body {
   margin: 0;
@@ -255,9 +256,16 @@ html[dir="rtl"] #search {
   color: var(--ink);
 }
 @media (max-width: 600px) {
-  .chip-quick { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; }
-  .status-chip { min-height: 36px; padding: 4px 8px; font-size: 0.79rem; }
-  .cat-chip { min-height: 36px; padding: 4px 8px; font-size: 0.79rem; }
+  .search-panel { gap: 6px; padding: 8px 10px; }
+  .quick-wrap { flex-wrap: nowrap; align-items: center; }
+  .quick-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 1px; }
+  .quick-chips::-webkit-scrollbar, .status-tabs::-webkit-scrollbar, .category-tabs::-webkit-scrollbar { display: none; }
+  .filter-bar { gap: 6px; }
+  .status-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; width: 100%; }
+  .category-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .chip-quick { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; flex-shrink: 0; white-space: nowrap; }
+  .status-chip { min-height: 36px; padding: 4px 9px; font-size: 0.79rem; flex-shrink: 0; }
+  .cat-chip { min-height: 36px; padding: 4px 9px; font-size: 0.79rem; flex-shrink: 0; }
   .status-tabs, .category-tabs, .quick-chips { gap: 5px; }
 }
 
@@ -380,6 +388,7 @@ html[dir="rtl"] #search {
 .food-card {
   position: relative;
   display: flex;
+  align-items: stretch;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -394,20 +403,19 @@ html[dir="rtl"] #search {
   flex-direction: column;
   align-items: stretch;
   gap: 7px;
-  padding: 12px 10px 12px 14px;
+  padding: 12px 6px 12px 14px;
   border: 0;
   border-radius: 0;
   background: transparent;
   text-align: start;
   min-height: 92px;
 }
-html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 10px; }
+html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 6px; }
 .food-card-main:hover { background: #fbf9f3; }
 .card-top {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-inline-end: 34px;
 }
 .food-name {
   font-size: 1.02rem;
@@ -448,13 +456,13 @@ html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 10px; }
   overflow-wrap: anywhere;
 }
 .fav-btn {
-  position: absolute;
-  top: 4px;
-  inset-inline-end: 4px;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  flex: 0 0 44px;
+  align-self: flex-start;
+  margin: 4px 4px 0 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -463,8 +471,28 @@ html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 10px; }
   display: grid;
   place-items: center;
 }
+html[dir="rtl"] .fav-btn {
+  margin: 4px 0 0 4px;
+}
 .fav-btn:hover { background: var(--bg); color: var(--ink); }
 .fav-btn[aria-pressed="true"] { color: #b7791f; }
+.help-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lang-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.help-top-row .btn-action {
+  flex: 0 0 auto;
+}
 
 /* Empty state & footer */
 .empty-state {

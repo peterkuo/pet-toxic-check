@@ -87,7 +87,7 @@ function isZh(code = currentLang()) {
 }
 function t(key, vars) {
   const dict = messages[currentLang()] || messages.en;
-  let str = dict[key] ?? messages.en[key] ?? key;
+  let str = dict[key] ?? messages.en[key] ?? '';
   if (vars) {
     for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{${k}}`, String(v));
   }
@@ -555,12 +555,28 @@ async function importBackup(file) {
   }
 }
 
-function clearSaved() {
+const confirmDialog = el('confirmDialog');
+let confirmResolver = null;
+function openConfirmDialog(message) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    el('confirmMessage').textContent = message;
+    confirmDialog.showModal();
+  });
+}
+function finishConfirm(ok) {
+  if (confirmDialog.open) confirmDialog.close();
+  const r = confirmResolver;
+  confirmResolver = null;
+  if (r) r(ok);
+}
+
+async function clearSaved() {
   if (!state.saved.size) {
     el('backupStatus').textContent = t('savedEmpty');
     return;
   }
-  const ok = window.confirm(t('clearSavedConfirm', { n: state.saved.size }));
+  const ok = await openConfirmDialog(t('clearSavedConfirm', { n: state.saved.size }));
   if (!ok) return;
   state.saved.clear();
   persistSaved();
@@ -688,12 +704,23 @@ el('detailShareBtn').onclick = () => {
 el('exportJson').onclick = exportBackup;
 el('importJsonBtn').onclick = () => el('importJsonFile').click();
 el('importJsonFile').onchange = ev => importBackup(ev.target.files?.[0]);
+el('helpShareBtn').onclick = async () => {
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://peterkuo.github.io/pet-toxic-check/';
+  const title = t('appTitle');
+  if (typeof navigator.share === 'function') {
+    try { await navigator.share({ title, url }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+  }
+  copyText(url, t('copied'));
+};
+el('confirmOkBtn').onclick = () => finishConfirm(true);
+el('confirmCancelBtn').onclick = () => finishConfirm(false);
+confirmDialog.addEventListener('close', () => { if (confirmResolver) finishConfirm(false); });
 el('clearSaved').onclick = clearSaved;
 
-for (const d of [helpDialog, detailDialog, emergencyDialog]) closeOnBackdrop(d);
+for (const d of [helpDialog, detailDialog, emergencyDialog, confirmDialog]) closeOnBackdrop(d);
 
 document.addEventListener('keydown', ev => {
-  if (ev.key === '/' && document.activeElement !== searchInput && !document.querySelector('dialog[open]')) {
+  if (ev.key === '/' && document.activeElement !== searchInput && ![helpDialog, detailDialog, emergencyDialog, confirmDialog].some(d => d.open)) {
     ev.preventDefault();
     searchInput.focus();
   }

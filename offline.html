@@ -50,6 +50,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { background: var(--bg); color: var(--ink); }
 body {
   margin: 0;
@@ -269,9 +270,16 @@ html[dir="rtl"] #search {
   color: var(--ink);
 }
 @media (max-width: 600px) {
-  .chip-quick { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; }
-  .status-chip { min-height: 36px; padding: 4px 8px; font-size: 0.79rem; }
-  .cat-chip { min-height: 36px; padding: 4px 8px; font-size: 0.79rem; }
+  .search-panel { gap: 6px; padding: 8px 10px; }
+  .quick-wrap { flex-wrap: nowrap; align-items: center; }
+  .quick-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 1px; }
+  .quick-chips::-webkit-scrollbar, .status-tabs::-webkit-scrollbar, .category-tabs::-webkit-scrollbar { display: none; }
+  .filter-bar { gap: 6px; }
+  .status-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; width: 100%; }
+  .category-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .chip-quick { min-height: 36px; padding: 4px 10px; font-size: 0.8rem; flex-shrink: 0; white-space: nowrap; }
+  .status-chip { min-height: 36px; padding: 4px 9px; font-size: 0.79rem; flex-shrink: 0; }
+  .cat-chip { min-height: 36px; padding: 4px 9px; font-size: 0.79rem; flex-shrink: 0; }
   .status-tabs, .category-tabs, .quick-chips { gap: 5px; }
 }
 
@@ -394,6 +402,7 @@ html[dir="rtl"] #search {
 .food-card {
   position: relative;
   display: flex;
+  align-items: stretch;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -408,20 +417,19 @@ html[dir="rtl"] #search {
   flex-direction: column;
   align-items: stretch;
   gap: 7px;
-  padding: 12px 10px 12px 14px;
+  padding: 12px 6px 12px 14px;
   border: 0;
   border-radius: 0;
   background: transparent;
   text-align: start;
   min-height: 92px;
 }
-html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 10px; }
+html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 6px; }
 .food-card-main:hover { background: #fbf9f3; }
 .card-top {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-inline-end: 34px;
 }
 .food-name {
   font-size: 1.02rem;
@@ -462,13 +470,13 @@ html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 10px; }
   overflow-wrap: anywhere;
 }
 .fav-btn {
-  position: absolute;
-  top: 4px;
-  inset-inline-end: 4px;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  flex: 0 0 44px;
+  align-self: flex-start;
+  margin: 4px 4px 0 0;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   background: transparent;
   border: 0;
@@ -477,8 +485,28 @@ html[dir="rtl"] .food-card-main { padding: 12px 14px 12px 10px; }
   display: grid;
   place-items: center;
 }
+html[dir="rtl"] .fav-btn {
+  margin: 4px 0 0 4px;
+}
 .fav-btn:hover { background: var(--bg); color: var(--ink); }
 .fav-btn[aria-pressed="true"] { color: #b7791f; }
+.help-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lang-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.help-top-row .btn-action {
+  flex: 0 0 auto;
+}
 
 /* Empty state & footer */
 .empty-state {
@@ -842,7 +870,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
         </div>
       </div>
       <div class="header-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -895,6 +922,70 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
     </footer>
   </main>
 
+  <dialog id="helpDialog" class="sheet-dialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <div class="help-top-row">
+        <label class="lang-row">
+          <span data-text="language">Language</span>
+          <select id="language" aria-label="Language"></select>
+        </label>
+        <button id="helpShareBtn" type="button" data-role="share" class="btn-action" data-text="share">Share</button>
+      </div>
+      <section class="help-section" id="backupSection">
+        <h3 data-text="backupTitle">Saved List &amp; JSON Backup</h3>
+        <p data-text="backupHint"></p>
+        <div class="backup-actions">
+          <button id="exportJson" type="button" class="btn-action" data-text="exportBtn">Export JSON</button>
+          <button id="importJsonBtn" type="button" class="btn-action" data-text="importBtn">Import JSON</button>
+          <button id="clearSaved" type="button" class="btn-action btn-muted" data-text="clearSavedBtn">Clear saved</button>
+          <input id="importJsonFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <span id="backupStatus" class="status-note" role="status"></span>
+      </section>
+
+    <p data-text="fixedVersion"></p>
+
+      <section class="help-section">
+        <h3 data-text="dataSourceTitle">Sources &amp; Beta Scope</h3>
+        <p data-text="dataSourceBody"></p>
+        <p class="beta-note" data-text="betaLangNote"></p>
+      </section>
+
+      <footer>
+        <p data-text="author"></p>
+        <div class="footer-links">
+          <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+          <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pet-toxic-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+          <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
   <dialog id="detailDialog" class="sheet-dialog" aria-labelledby="detailTitle">
     <form method="dialog" class="dialog-head">
       <div class="dialog-title-wrap">
@@ -923,7 +1014,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
       <div class="detail-actions">
         <button id="detailSaveBtn" type="button" class="btn-action"></button>
         <button id="detailCopyBtn" type="button" class="btn-action" data-text="copyBtn">Copy summary</button>
-        <button id="detailShareBtn" type="button" class="btn-action" data-text="shareBtn">Share</button>
+        <button id="detailShareBtn" type="button" data-role="share" class="btn-action" data-text="shareBtn">Share</button>
       </div>
     </div>
   </dialog>
@@ -957,65 +1048,23 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
     </div>
   </dialog>
 
-  <dialog id="helpDialog" class="sheet-dialog" aria-labelledby="guide">
+  <dialog id="confirmDialog" class="sheet-dialog" aria-labelledby="confirmTitle">
     <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" class="icon-close" aria-label="Close">×</button>
+      <h2 id="confirmTitle" data-text="clearSavedBtn">Clear saved</h2>
+      <button id="closeConfirm" class="icon-close" aria-label="Close">×</button>
     </form>
     <div class="dialog-body">
-      <section class="help-section" id="backupSection">
-        <h3 data-text="backupTitle">Saved List &amp; JSON Backup</h3>
-        <p data-text="backupHint"></p>
-        <div class="backup-actions">
-          <button id="exportJson" type="button" class="btn-action" data-text="exportBtn">Export JSON</button>
-          <button id="importJsonBtn" type="button" class="btn-action" data-text="importBtn">Import JSON</button>
-          <button id="clearSaved" type="button" class="btn-action btn-muted" data-text="clearSavedBtn">Clear saved</button>
-          <input id="importJsonFile" type="file" accept="application/json,.json" hidden>
-        </div>
-        <span id="backupStatus" class="status-note" role="status"></span>
-      </section>
-
-    <p data-text="fixedVersion"></p>
-
-      <section class="help-section">
-        <h3 data-text="dataSourceTitle">Sources &amp; Beta Scope</h3>
-        <p data-text="dataSourceBody"></p>
-        <p class="beta-note" data-text="betaLangNote"></p>
-      </section>
-
-      <footer>
-        <p data-text="author"></p>
-        <div class="footer-links">
-          <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pet-toxic-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-          <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-        </div>
-      </footer>
+      <p id="confirmMessage"></p>
+      <div class="detail-actions">
+        <button id="confirmCancelBtn" type="button" class="btn-action btn-muted" data-text="close">Close</button>
+        <button id="confirmOkBtn" type="button" class="btn-action btn-danger-outline" data-text="clearSavedBtn">Clear saved</button>
+      </div>
     </div>
   </dialog>
 
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1188,6 +1237,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "share": "Share",
     "feedback": "Report issue / suggestion / wish",
     "clear": "Clear",
     "checkUpdate": "Check for updates and install",
@@ -1219,6 +1270,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "share": "分享",
     "feedback": "回報問題／建議／敲碗",
     "clear": "清除",
     "checkUpdate": "檢查更新並安裝",
@@ -1250,6 +1303,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "share": "分享",
     "feedback": "反馈问题／建议／许愿",
     "clear": "清除",
     "checkUpdate": "检查更新并安装",
@@ -1281,6 +1336,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "share": "共有",
     "feedback": "不具合報告・ご提案・リクエスト",
     "clear": "クリア",
     "checkUpdate": "更新を確認してインストール",
@@ -1312,6 +1369,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "share": "공유",
     "feedback": "문제 신고 / 제안 / 새 앱 요청",
     "clear": "초기화",
     "checkUpdate": "업데이트 확인 및 설치",
@@ -1343,6 +1402,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "share": "Compartir",
     "feedback": "Reportar problema / sugerencia / idea",
     "clear": "Borrar",
     "checkUpdate": "Buscar e instalar actualizaciones",
@@ -1374,6 +1435,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "share": "Compartilhar",
     "feedback": "Relatar problema / sugestão / ideia",
     "clear": "Limpar",
     "checkUpdate": "Verificar e instalar atualizações",
@@ -1405,6 +1468,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "moreApps": "Plus d’apps de TaiOne ↗",
+    "share": "Partager",
     "feedback": "Signaler un bug / suggestion / idée",
     "clear": "Effacer",
     "checkUpdate": "Rechercher et installer les mises à jour",
@@ -1436,6 +1501,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "share": "Teilen",
     "feedback": "Problem melden / Vorschlag / Wunsch",
     "clear": "Löschen",
     "checkUpdate": "Updates suchen und installieren",
@@ -1467,6 +1534,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "share": "Condividi",
     "feedback": "Segnala problema / suggerimento / idea",
     "clear": "Azzera",
     "checkUpdate": "Cerca e installa aggiornamenti",
@@ -1498,6 +1567,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "share": "Поделиться",
     "feedback": "Сообщить о проблеме / идея / пожелание",
     "clear": "Сброс",
     "checkUpdate": "Проверить и установить обновления",
@@ -1529,6 +1600,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "moreApps": "TaiOne’un diğer uygulamaları ↗",
+    "share": "Paylaş",
     "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
     "clear": "Sıfırla",
     "checkUpdate": "Güncellemeleri denetle ve yükle",
@@ -1560,6 +1633,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "share": "مشاركة",
     "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
     "clear": "مسح",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
@@ -1591,6 +1666,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "share": "शेयर करें",
     "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
     "clear": "रीसेट",
     "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
@@ -1622,6 +1699,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
+    "share": "শেয়ার করুন",
     "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
     "clear": "মুছুন",
     "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
@@ -1653,6 +1732,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "share": "Bagikan",
     "feedback": "Laporkan masalah / saran / ide aplikasi",
     "clear": "Hapus",
     "checkUpdate": "Periksa dan instal pembaruan",
@@ -1684,6 +1765,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "share": "Chia sẻ",
     "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
     "clear": "Xóa",
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
@@ -1715,6 +1798,8 @@ const BASE_MESSAGES = {
     "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
     "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "share": "แชร์",
     "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
     "clear": "ล้าง",
     "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
@@ -2884,7 +2969,7 @@ function isZh(code = currentLang()) {
 }
 function t(key, vars) {
   const dict = messages[currentLang()] || messages.en;
-  let str = dict[key] ?? messages.en[key] ?? key;
+  let str = dict[key] ?? messages.en[key] ?? '';
   if (vars) {
     for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{${k}}`, String(v));
   }
@@ -3352,12 +3437,28 @@ async function importBackup(file) {
   }
 }
 
-function clearSaved() {
+const confirmDialog = el('confirmDialog');
+let confirmResolver = null;
+function openConfirmDialog(message) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    el('confirmMessage').textContent = message;
+    confirmDialog.showModal();
+  });
+}
+function finishConfirm(ok) {
+  if (confirmDialog.open) confirmDialog.close();
+  const r = confirmResolver;
+  confirmResolver = null;
+  if (r) r(ok);
+}
+
+async function clearSaved() {
   if (!state.saved.size) {
     el('backupStatus').textContent = t('savedEmpty');
     return;
   }
-  const ok = window.confirm(t('clearSavedConfirm', { n: state.saved.size }));
+  const ok = await openConfirmDialog(t('clearSavedConfirm', { n: state.saved.size }));
   if (!ok) return;
   state.saved.clear();
   persistSaved();
@@ -3485,12 +3586,23 @@ el('detailShareBtn').onclick = () => {
 el('exportJson').onclick = exportBackup;
 el('importJsonBtn').onclick = () => el('importJsonFile').click();
 el('importJsonFile').onchange = ev => importBackup(ev.target.files?.[0]);
+el('helpShareBtn').onclick = async () => {
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://peterkuo.github.io/pet-toxic-check/';
+  const title = t('appTitle');
+  if (typeof navigator.share === 'function') {
+    try { await navigator.share({ title, url }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+  }
+  copyText(url, t('copied'));
+};
+el('confirmOkBtn').onclick = () => finishConfirm(true);
+el('confirmCancelBtn').onclick = () => finishConfirm(false);
+confirmDialog.addEventListener('close', () => { if (confirmResolver) finishConfirm(false); });
 el('clearSaved').onclick = clearSaved;
 
-for (const d of [helpDialog, detailDialog, emergencyDialog]) closeOnBackdrop(d);
+for (const d of [helpDialog, detailDialog, emergencyDialog, confirmDialog]) closeOnBackdrop(d);
 
 document.addEventListener('keydown', ev => {
-  if (ev.key === '/' && document.activeElement !== searchInput && !document.querySelector('dialog[open]')) {
+  if (ev.key === '/' && document.activeElement !== searchInput && ![helpDialog, detailDialog, emergencyDialog, confirmDialog].some(d => d.open)) {
     ev.preventDefault();
     searchInput.focus();
   }

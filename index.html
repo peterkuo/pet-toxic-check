@@ -46,7 +46,6 @@
         </div>
       </div>
       <div class="header-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -99,74 +98,19 @@
     </footer>
   </main>
 
-  <dialog id="detailDialog" class="sheet-dialog" aria-labelledby="detailTitle">
-    <form method="dialog" class="dialog-head">
-      <div class="dialog-title-wrap">
-        <span id="detailCat" class="cat-badge"></span>
-        <h2 id="detailTitle"></h2>
-        <p id="detailSub" class="detail-sub"></p>
-      </div>
-      <button id="closeDetail" class="icon-close" aria-label="Close">×</button>
-    </form>
-    <div class="dialog-body">
-      <div id="detailVerdicts" class="verdict-grid"></div>
-      <p id="detailSummary" class="detail-summary"></p>
-
-      <div class="detail-block">
-        <h3 data-text="detailTipTitle">Preparation &amp; Notes</h3>
-        <p id="detailTip"></p>
-      </div>
-
-      <div id="detailSymBlock" class="detail-block sym-block">
-        <h3 data-text="detailSymTitle">Possible Symptoms</h3>
-        <p id="detailSym"></p>
-      </div>
-
-      <button id="detailEmergencyBtn" type="button" class="btn-danger-outline" hidden data-text="detailWhatIf">What to do if eaten</button>
-
-      <div class="detail-actions">
-        <button id="detailSaveBtn" type="button" class="btn-action"></button>
-        <button id="detailCopyBtn" type="button" class="btn-action" data-text="copyBtn">Copy summary</button>
-        <button id="detailShareBtn" type="button" class="btn-action" data-text="shareBtn">Share</button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="emergencyDialog" class="sheet-dialog" aria-labelledby="emergencyTitle">
-    <form method="dialog" class="dialog-head">
-      <h2 id="emergencyTitle" data-text="emergencyTitle">What to Do If Your Pet Ate Something Unsafe</h2>
-      <button id="closeEmergency" class="icon-close" aria-label="Close">×</button>
-    </form>
-    <div class="dialog-body">
-      <p class="em-intro" data-text="emIntro"></p>
-      <ol class="em-steps">
-        <li>
-          <strong data-text="emStep1Title"></strong>
-          <p data-text="emStep1Body"></p>
-        </li>
-        <li>
-          <strong data-text="emStep2Title"></strong>
-          <p data-text="emStep2Body"></p>
-        </li>
-        <li>
-          <strong data-text="emStep3Title"></strong>
-          <p data-text="emStep3Body"></p>
-        </li>
-        <li>
-          <strong data-text="emStep4Title"></strong>
-          <p data-text="emStep4Body"></p>
-        </li>
-      </ol>
-      <p class="em-note" data-text="emNote"></p>
-    </div>
-  </dialog>
-
   <dialog id="helpDialog" class="sheet-dialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" class="icon-close" aria-label="Close">×</button>
     </form>
     <div class="dialog-body">
+      <div class="help-top-row">
+        <label class="lang-row">
+          <span data-text="language">Language</span>
+          <select id="language" aria-label="Language"></select>
+        </label>
+        <button id="helpShareBtn" type="button" data-role="share" class="btn-action" data-text="share">Share</button>
+      </div>
       <section class="help-section" id="backupSection">
         <h3 data-text="backupTitle">Saved List &amp; JSON Backup</h3>
         <p data-text="backupHint"></p>
@@ -210,10 +154,87 @@
       <footer>
         <p data-text="author"></p>
         <div class="footer-links">
+          <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
           <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pet-toxic-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
           <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
         </div>
       </footer>
+    </div>
+  </dialog>
+
+  <dialog id="detailDialog" class="sheet-dialog" aria-labelledby="detailTitle">
+    <form method="dialog" class="dialog-head">
+      <div class="dialog-title-wrap">
+        <span id="detailCat" class="cat-badge"></span>
+        <h2 id="detailTitle"></h2>
+        <p id="detailSub" class="detail-sub"></p>
+      </div>
+      <button id="closeDetail" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <div id="detailVerdicts" class="verdict-grid"></div>
+      <p id="detailSummary" class="detail-summary"></p>
+
+      <div class="detail-block">
+        <h3 data-text="detailTipTitle">Preparation &amp; Notes</h3>
+        <p id="detailTip"></p>
+      </div>
+
+      <div id="detailSymBlock" class="detail-block sym-block">
+        <h3 data-text="detailSymTitle">Possible Symptoms</h3>
+        <p id="detailSym"></p>
+      </div>
+
+      <button id="detailEmergencyBtn" type="button" class="btn-danger-outline" hidden data-text="detailWhatIf">What to do if eaten</button>
+
+      <div class="detail-actions">
+        <button id="detailSaveBtn" type="button" class="btn-action"></button>
+        <button id="detailCopyBtn" type="button" class="btn-action" data-text="copyBtn">Copy summary</button>
+        <button id="detailShareBtn" type="button" data-role="share" class="btn-action" data-text="shareBtn">Share</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="emergencyDialog" class="sheet-dialog" aria-labelledby="emergencyTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="emergencyTitle" data-text="emergencyTitle">What to Do If Your Pet Ate Something Unsafe</h2>
+      <button id="closeEmergency" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p class="em-intro" data-text="emIntro"></p>
+      <ol class="em-steps">
+        <li>
+          <strong data-text="emStep1Title"></strong>
+          <p data-text="emStep1Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep2Title"></strong>
+          <p data-text="emStep2Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep3Title"></strong>
+          <p data-text="emStep3Body"></p>
+        </li>
+        <li>
+          <strong data-text="emStep4Title"></strong>
+          <p data-text="emStep4Body"></p>
+        </li>
+      </ol>
+      <p class="em-note" data-text="emNote"></p>
+    </div>
+  </dialog>
+
+  <dialog id="confirmDialog" class="sheet-dialog" aria-labelledby="confirmTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="confirmTitle" data-text="clearSavedBtn">Clear saved</h2>
+      <button id="closeConfirm" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p id="confirmMessage"></p>
+      <div class="detail-actions">
+        <button id="confirmCancelBtn" type="button" class="btn-action btn-muted" data-text="close">Close</button>
+        <button id="confirmOkBtn" type="button" class="btn-action btn-danger-outline" data-text="clearSavedBtn">Clear saved</button>
+      </div>
     </div>
   </dialog>
 
